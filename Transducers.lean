@@ -1,6 +1,10 @@
 import Transducers.Transducer
 import Transducers.Reindex
+import Transducers.Interface
+import Transducers.HomObsKernel
+import Transducers.HistoryTransducer
 import Transducers.Predictive.Basic
-import Transducers.Predictive.EpsilonMinimal
+import Transducers.Nat.HistoryTransducer
+import Transducers.Nat.Predictive.EpsilonMinimal
 import Transducers.Stationary.Basic
 import Transducers.Stationary.Predictive

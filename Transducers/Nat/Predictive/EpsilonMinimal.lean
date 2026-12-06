@@ -1,27 +1,27 @@
-import Transducers.Predictive.EpsilonTransducer
+import Transducers.Nat.Predictive.EpsilonTransducer
 import Transducers.Hom
 
 /-!
 # Minimality of the ε-transducer
 
-The second part of Proposition 1: every predictive transducer implementing an interface `I`
-reduces to the ε-transducer `E(I)`.
+The second part of Proposition 1: every predictive transducer implementing an interface `I` reduces
+to the ε-transducer `E(I)`.
 
 Here *predictive* is the paper's Definition 6 read literally (`Transducer.IsInterfacePredictive`):
 from every initial state `s`, at every time `n`, almost surely the interface of the state at time
 `n` (run from time `0`) is the residual of the interface of `s` at the history so far, defined by
-conditioning as in Eq. (4) (`ProbabilityTheory.Kernel.condResid`). By `Interface.condResid_resid`
-this is the residual of `Interface.resid` whenever the history has positive probability, so the
-ε-transducer is predictive in this sense, and a predictive transducer follows the runs of the
-ε-transducer. Since the states of `t` must be sent to states of `E(I)` by a single map, the
-interface of each state must be a residual of `I`, which we assume.
+conditioning as in Eq. (4) (`ProbabilityTheory.Kernel.condResid`). By
+`StepInterface.condResid_resid` this is the residual of `StepInterface.resid` whenever the history
+has positive probability, so the ε-transducer is predictive in this sense, and a predictive
+transducer follows the runs of the ε-transducer. Since the states of `t` must be sent to states of
+`E(I)` by a single map, the interface of each state must be a residual of `I`, which we assume.
 
 Everything assumes countable actions and observations with measurable singletons.
 
 ## Main results
 
 * `Transducer.IsInterfacePredictive`: the paper's Definition 6.
-* `Interface.isInterfacePredictive_epsTransducer`: the ε-transducer is predictive in this sense.
+* `StepInterface.isInterfacePredictive_epsTransducer`: the ε-transducer is predictive in this sense.
 * `Transducer.IsInterfacePredictive.isReduction_epsTransducer`: Proposition 1, second part.
 -/
 
@@ -85,12 +85,12 @@ lemma measurableSet_obsKernel_eq (t : Transducer ℕ A O) (J : Kernel (ℕ → A
     (measurableSet_singleton w)))).comp measurable_prodMk_right) measurable_const
 
 /-- **The ε-transducer is predictive in the sense of Definition 6.** -/
-theorem _root_.Interface.isInterfacePredictive_epsTransducer (I : Interface A O) :
+theorem _root_.StepInterface.isInterfacePredictive_epsTransducer (I : StepInterface A O) :
     I.epsTransducer.IsInterfacePredictive := by
   intro (s : I.EpsState) n a
   obtain ⟨h, hs⟩ : ∃ h, s.val = ⟦h⟧ := ⟨s.val.out, (Quotient.out_eq _).symm⟩
   have hsK : I.epsTransducer.obsKernel s = I.resid h := by
-    rw [Interface.obsKernel_epsTransducer, hs]; rfl
+    rw [StepInterface.obsKernel_epsTransducer, hs]; rfl
   have hK : I.epsTransducer.K.1 (s, a) = (I.residQ s.val a).map (s.path a) := rfl
   -- The property only depends on the state at time `n` and the first `n + 1` observations.
   have hm : Measurable fun y : ℕ → I.EpsState × O ↦
@@ -102,11 +102,11 @@ theorem _root_.Interface.isInterfacePredictive_epsTransducer (I : Interface A O)
       (I.epsTransducer.obsKernel s).condResid ⟨n + 1, restrictFin (n + 1) a, p.2⟩}).measurableSet)
   rw [hK]
   refine (ae_map_iff (s.measurable_path' a).aemeasurable hset).2 ?_
-  rw [hs, Interface.residQ_mk]
+  rw [hs, StepInterface.residQ_mk]
   filter_upwards [I.ae_run_eq h a, I.ae_extProb_pref_ne_zero h (n + 1) a] with o ho hp
   have key : ⇑(I.epsTransducer.obsKernel (s.run a o (n + 1))) =
       (I.epsTransducer.obsKernel s).condResid (FinHist.pref (n + 1) a o) := by
-    rw [Interface.obsKernel_epsTransducer, Interface.EpsState.run_val, hs, ho, hsK,
+    rw [StepInterface.obsKernel_epsTransducer, StepInterface.EpsState.run_val, hs, ho, hsK,
       I.condResid_resid h _ hp]
     rfl
   exact key
@@ -115,8 +115,9 @@ theorem _root_.Interface.isInterfacePredictive_epsTransducer (I : Interface A O)
 be predictive (in the sense of Definition 6), implement `I` from the state `s₀`, and let the
 interface of each of its states be the residual of a state of `E(I)`. Then `t` reduces to
 `E(I)`. -/
-theorem IsInterfacePredictive.isReduction_epsTransducer {I : Interface A O} {t : Transducer ℕ A O}
-    (ht : t.IsInterfacePredictive) (s₀ : t.S) (himpl : t.obsKernel s₀ = I.obsKernel)
+theorem IsInterfacePredictive.isReduction_epsTransducer {I : StepInterface A O}
+    {t : Transducer ℕ A O} (ht : t.IsInterfacePredictive) (s₀ : t.S)
+    (himpl : t.interface s₀ = I.toInterface)
     (hres : ∀ s, ∃ c : I.EpsState, t.obsKernel s = I.residQ c.val) :
     t.IsReduction I.epsTransducer := by
   classical
@@ -124,7 +125,7 @@ theorem IsInterfacePredictive.isReduction_epsTransducer {I : Interface A O} {t :
   let φ : t.S → I.EpsState := fun s ↦ (hres s).choose
   have hφ : ∀ s, t.obsKernel s = I.residQ (φ s).val := fun s ↦ (hres s).choose_spec
   have hφ_iff : ∀ s c, φ s = c ↔ t.obsKernel s = I.residQ c.val := fun s c ↦
-    ⟨fun h ↦ h ▸ hφ s, fun h ↦ Interface.EpsState.eq_of_residQ_eq ((hφ s).symm.trans h)⟩
+    ⟨fun h ↦ h ▸ hφ s, fun h ↦ StepInterface.EpsState.eq_of_residQ_eq ((hφ s).symm.trans h)⟩
   have hφm : Measurable φ := by
     refine measurable_to_countable' fun c ↦ ?_
     have : φ ⁻¹' {c} = {s | t.obsKernel s = I.residQ c.val} := by
@@ -132,7 +133,7 @@ theorem IsInterfacePredictive.isReduction_epsTransducer {I : Interface A O} {t :
       exact hφ_iff s c
     rw [this]
     obtain ⟨h, hh⟩ : ∃ h, c.val = ⟦h⟧ := ⟨c.val.out, (Quotient.out_eq _).symm⟩
-    rw [hh, Interface.residQ_mk]
+    rw [hh, StepInterface.residQ_mk]
     exact t.measurableSet_obsKernel_eq _ fun n x y hxy ↦ I.resid_map_restrictFin_congr h n hxy
   have hobs : Measurable fun y : ℕ → t.S × O ↦ fun m ↦ (y m).2 := by fun_prop
   -- Almost surely, the run of `t` is sent to the run of `E(I)`.
@@ -148,7 +149,7 @@ theorem IsInterfacePredictive.isReduction_epsTransducer {I : Interface A O} {t :
     have hrunE := ae_of_ae_map hobs.aemeasurable (hlaw ▸ I.ae_run_eq h a)
     filter_upwards [ae_all_iff.2 (ht s · a), hpos, hrunE] with y hy hp hr n
     rw [hφ_iff, ← DFunLike.coe_fn_eq, hy n, hs, I.condResid_resid h _ (hp n),
-      Interface.EpsState.run_val, hh, hr (n + 1)]
+      StepInterface.EpsState.run_val, hh, hr (n + 1)]
     rfl
   -- The reduction.
   let hom : t.Hom I.epsTransducer :=
@@ -162,7 +163,7 @@ theorem IsInterfacePredictive.isReduction_epsTransducer {I : Interface A O} {t :
         ext1 ⟨s, a⟩
         rw [comap_apply, map_apply _ (by fun_prop)]
         change I.epsKernel (φ s, a) = _
-        rw [Interface.epsKernel_apply, ← hφ, obsKernel_apply,
+        rw [StepInterface.epsKernel_apply, ← hφ, obsKernel_apply,
           Measure.map_map ((φ s).measurable_path' a) hobs]
         refine Measure.map_congr ?_
         filter_upwards [hrun s a] with y hy
@@ -173,18 +174,19 @@ theorem IsInterfacePredictive.isReduction_epsTransducer {I : Interface A O} {t :
   suffices hsurj : ∀ q, I.Reachable q → ∃ s, (φ s).val = q by
     intro c
     obtain ⟨s, hs⟩ := hsurj c.val c.reachable
-    exact ⟨s, Interface.EpsState.ext hs⟩
+    exact ⟨s, StepInterface.EpsState.ext hs⟩
   intro q hq
   induction hq with
   | empty =>
     refine ⟨s₀, I.residQ_injective ?_⟩
-    rw [← hφ, himpl, Interface.residQ_mk, Interface.resid_empty]
+    rw [← hφ, ← Transducer.interface_K, himpl, StepInterface.toInterface_K,
+      StepInterface.residQ_mk, StepInterface.resid_empty]
   | @upd q u hq ih =>
     obtain ⟨s', hs'⟩ := ih
     obtain ⟨h, hh⟩ : ∃ h, q = ⟦h⟧ := ⟨q.out, (Quotient.out_eq _).symm⟩
     subst hh
     have hs : t.obsKernel s' = I.resid h := by rw [hφ, hs']; rfl
-    rw [Interface.upd_mk]
+    rw [StepInterface.upd_mk]
     split_ifs with hu
     swap
     · exact ⟨s', hs'⟩
@@ -208,7 +210,7 @@ theorem IsInterfacePredictive.isReduction_epsTransducer {I : Interface A O} {t :
     have hpref : FinHist.pref (m + 1) a (fun n ↦ (y n).2) = ⟨m + 1, b, w⟩ :=
       Sigma.ext rfl (heq_of_eq (Prod.ext (restrictFin_glue b fun _ ↦ b 0) hyw))
     refine ⟨(y m).1, I.residQ_injective ?_⟩
-    rw [← hφ, Interface.residQ_mk]
+    rw [← hφ, StepInterface.residQ_mk]
     refine DFunLike.coe_fn_eq.1 ?_
     rw [hy, hpref, hs, I.condResid_resid h _ hu]
 

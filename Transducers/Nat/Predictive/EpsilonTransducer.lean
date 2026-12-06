@@ -1,4 +1,4 @@
-import Transducers.Predictive.Equivalence
+import Transducers.Nat.Predictive.Equivalence
 import Transducers.Predictive.Basic
 
 /-!
@@ -14,11 +14,11 @@ discrete σ-algebra, which makes every map out of countable data measurable.
 
 ## Main results
 
-* `Interface.epsTransducer`: the ε-transducer of an interface.
-* `Interface.obsKernel_epsTransducer`: from the class of `h`, it has the residual `I_h` as
+* `StepInterface.epsTransducer`: the ε-transducer of an interface.
+* `StepInterface.obsKernel_epsTransducer`: from the class of `h`, it has the residual `I_h` as
   observation kernel; in particular it implements `I` from the class of the empty history
-  (`Interface.obsKernel_epsTransducer_init`, first half of Proposition 1).
-* `Interface.isDeterministic_epsTransducer`, `Interface.isPredictive_epsTransducer`: it is
+  (`StepInterface.interface_epsTransducer_init`, first half of Proposition 1).
+* `StepInterface.isDeterministic_epsTransducer`, `StepInterface.isPredictive_epsTransducer`: it is
   deterministic, hence predictive (second half of the first part of Proposition 1).
 -/
 
@@ -28,9 +28,9 @@ noncomputable section
 
 variable {A O : Type} [MeasurableSpace A] [MeasurableSpace O]
 
-namespace Interface
+namespace StepInterface
 
-variable (I : Interface A O) [MeasurableSingletonClass O]
+variable (I : StepInterface A O) [MeasurableSingletonClass O]
 
 /-! ### The states -/
 
@@ -78,7 +78,7 @@ lemma run_val (s : I.EpsState) (a : ℕ → A) (o : ℕ → O) (n : ℕ) :
     (s.run a o n).val = I.run s.val a o n := by
   induction n with
   | zero => rfl
-  | succ n ih => simp only [run, step, Interface.run, ih]
+  | succ n ih => simp only [run, step, StepInterface.run, ih]
 
 /-- The state after `m` steps only depends on the first `m` steps. -/
 lemma run_congr (s : I.EpsState) {a a' : ℕ → A} {o o' : ℕ → O} {m : ℕ}
@@ -300,9 +300,11 @@ theorem obsKernel_epsTransducer (s : I.EpsState) :
   exact Measure.map_id'
 
 /-- **The ε-transducer implements the interface** (first part of Proposition 1): from the class
-of the empty history, its observation kernel is the one of `I`. -/
-theorem obsKernel_epsTransducer_init :
-    I.epsTransducer.obsKernel EpsState.init = I.obsKernel := by
+of the empty history, its interface is the one given by `I`. -/
+theorem interface_epsTransducer_init :
+    I.epsTransducer.interface EpsState.init = I.toInterface := by
+  refine Interface.ext (Subtype.ext ?_)
+  change I.epsTransducer.obsKernel EpsState.init = I.obsKernel
   rw [obsKernel_epsTransducer]
   exact I.resid_empty
 
@@ -324,4 +326,4 @@ theorem isDeterministic_epsTransducer : I.epsTransducer.IsDeterministic := by
 theorem isPredictive_epsTransducer : I.epsTransducer.IsPredictive :=
   I.isDeterministic_epsTransducer.isPredictive
 
-end Interface
+end StepInterface

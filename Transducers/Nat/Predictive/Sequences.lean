@@ -1,4 +1,4 @@
-import Transducers.Representation
+import Transducers.Nat.Representation
 
 /-!
 # Cutting and gluing sequences
@@ -7,8 +7,8 @@ Bookkeeping for the predictive part of the library: a history is a finite sequen
 an infinite one, and we constantly cut a sequence `ℕ → β` into its first `j` entries and the rest,
 or glue a finite sequence in front of an infinite one.
 
-* `restrictFin j y` (from `Transducers.Interface`) and `shiftBy j y` are the two halves of `y`,
-  and `splitFin j y` is the pair of them;
+* `restrictFin j y` (from `Transducers.Nat.StepInterface`) and `shiftBy j y` are the two
+  halves of `y`, and `splitFin j y` is the pair of them;
 * `glue b c` follows the finite sequence `b`, then the sequence `c`; it is inverse to `splitFin`;
 * `extendIic`, `unshiftIoi` and `reindexIoi` translate between `ℕ` and the intervals `Set.Iic d`,
   `Set.Ioi d` used by transducers.

@@ -1,4 +1,4 @@
-import Transducers.Interface
+import Transducers.Nat.StepInterface
 
 /-!
 # The future of an interface given its past
@@ -15,9 +15,9 @@ only sees the actions and the observations up to time `d`:
 
 ## Main results
 
-* `Interface.futureObs`: the law of the observations after time `d`, given the actions and the
+* `StepInterface.futureObs`: the law of the observations after time `d`, given the actions and the
   observations up to time `d`.
-* `Interface.obsKernel_map_splitIicIoi`: the observation kernel splits into its past followed by
+* `StepInterface.obsKernel_map_splitIicIoi`: the observation kernel splits into its past followed by
   `futureObs`.
 -/
 
@@ -27,9 +27,9 @@ noncomputable section
 
 variable {A O : Type} [MeasurableSpace A] [MeasurableSpace O]
 
-namespace Interface
+namespace StepInterface
 
-variable (I : Interface A O)
+variable (I : StepInterface A O)
 
 /-! ### Reading observations off a trajectory -/
 
@@ -160,4 +160,4 @@ theorem obsKernel_map_splitIicIoi (d : ℕ) (a : ℕ → A) :
   rw [hsplit, ← hfst]
   rfl
 
-end Interface
+end StepInterface

@@ -1,13 +1,13 @@
 import Transducers.Hom
-import Transducers.AnticipationFree
+import Transducers.Interface
 
 /-!
 # Homomorphisms and observation kernels
 
 * `Transducer.Hom.obsKernel_comap`: a homomorphism `t → t'` carries the observation kernel of `t`
   from `s` to that of `t'` from `φ s`, translating actions along `g` and observations along `f`.
-* `Transducer.IsReduction.obsKernel_eq`: a reduction preserves the observation kernel from every
-  initial state (Observation 1 of the paper).
+* `Transducer.IsReduction.interface_eq`: a reduction preserves the interface from every initial
+  state (Observation 1 of the paper).
 -/
 
 open MeasureTheory ProbabilityTheory Kernel
@@ -28,9 +28,9 @@ theorem Transducer.Hom.obsKernel_comap {t : Transducer T A O} {t' : Transducer T
   rfl
 
 /-- **Observation 1.** If `t'` is a reduction of `t`, then from every initial state `s`, `t` and
-`t'` started in the image of `s` have the same observation kernel (interface). -/
-theorem Transducer.IsReduction.obsKernel_eq {t t' : Transducer T A O} (h : t.IsReduction t')
-    (s : t.S) : t'.obsKernel (h.reduction.φ s) = t.obsKernel s := by
+`t'` started in the image of `s` have the same interface. -/
+theorem Transducer.IsReduction.interface_eq {t t' : Transducer T A O} (h : t.IsReduction t')
+    (s : t.S) : t'.interface (h.reduction.φ s) = t.interface s := by
   have := h.reduction.obsKernel_comap s
   simp only [h.reduction_spec.2.1, h.reduction_spec.2.2, id_eq] at this
-  exact (comap_id _).symm.trans (this.trans (map_id _))
+  exact Interface.ext (Subtype.ext ((comap_id _).symm.trans (this.trans (map_id _))))

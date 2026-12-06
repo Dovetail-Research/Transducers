@@ -5,20 +5,20 @@ import Transducers.HistoryTransducer
 
 A transducer is *predictive* (Definition 6 of the paper) if its internal state carries no
 information about the future that is not already available from the observable history: at every
-index `d`, the observations after `d` are generated from the actions and the observations up to
-`d` by a single kernel, which does not see the state at `d`. Equivalently, any two states that can
-occur after the same observable past generate the same future (up to null sets).
+index `d`, the observations after `d` are generated from the actions and the observations up to `d`
+by a single kernel, which does not see the state at `d`. Equivalently, any two states that can occur
+after the same observable past generate the same future (up to null sets).
 
-A transducer is *deterministic* if its state at every index is a measurable function of the
-initial state and the actions and observations so far (the ε-transducer of the paper evolves this
-way). Both notions make sense for any linearly ordered index type `T`.
+A transducer is *deterministic* if its state at every index is a measurable function of the initial
+state and the actions and observations so far (the ε-transducer of the paper evolves this way). Both
+notions make sense for any linearly ordered index type `T`.
 
 ## Main results
 
 * `Transducer.IsPredictive`, `Transducer.IsDeterministic`: the two definitions.
 * `Transducer.IsDeterministic.isPredictive`: a deterministic transducer is predictive.
-* `Interface.isDeterministic_toTransducer`, `Interface.isPredictive_toTransducer`: the history
-  transducer of an interface is deterministic, hence predictive.
+* `Interface.isDeterministic_toTransducer`, `Interface.isPredictive_toTransducer`: the
+  history transducer of an interface is deterministic, hence predictive.
 -/
 
 open MeasureTheory ProbabilityTheory ProbabilityTheory.Kernel
@@ -145,18 +145,18 @@ end Transducer
 
 namespace Interface
 
-variable (I : Interface A O)
+variable [MeasurableSpace T] (I : Interface T A O) (hI : I.HasFutureKernels)
 
 /-- **The history transducer is deterministic**: its state is the time and the history so far. -/
-theorem isDeterministic_toTransducer : I.toTransducer.IsDeterministic := by
+theorem isDeterministic_toTransducer : (I.toTransducer hI).IsDeterministic := by
   refine ⟨fun d p ↦ (d, (splitIicIoi d).symm (p.2.1, restrictIoi d p.1.2.1),
     (splitIicIoi d).symm (p.2.2, restrictIoi d p.1.2.2)), fun d ↦ by fun_prop, fun s a ↦ ?_⟩
   refine (I.histKernel_apply s a).trans ?_
-  erw [obsKernel_toTransducer]
+  erw [I.obsKernel_toTransducer hI]
   congr 1
 
 /-- **The history transducer is predictive.** -/
-theorem isPredictive_toTransducer : I.toTransducer.IsPredictive :=
-  I.isDeterministic_toTransducer.isPredictive
+theorem isPredictive_toTransducer : (I.toTransducer hI).IsPredictive :=
+  (I.isDeterministic_toTransducer hI).isPredictive
 
 end Interface

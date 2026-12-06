@@ -5,7 +5,7 @@ import Mathlib.Probability.Kernel.IonescuTulcea.Traj
 
 Results about Mathlib's `ProbabilityTheory.Kernel.partialTraj` and
 `ProbabilityTheory.Kernel.traj` that are used to build transducers from interfaces
-(see `Transducers.Interface`).
+(see `Transducers.Nat.StepInterface`).
 
 ## Main results
 

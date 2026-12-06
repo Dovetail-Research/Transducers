@@ -1,25 +1,23 @@
-import Transducers.Interface
+import Transducers.Nat.StepInterface
 
 /-!
-# Interface representations
+# Interfaces over `ℕ` are given step by step
 
-An anticipation-free kernel `ν` from action sequences to observation sequences comes from an
-interface: its kernel at time `n` is a conditional kernel
+An interface over `ℕ` comes from a step interface: its kernel at time `n` is a conditional kernel
 (`ProbabilityTheory.Kernel.condKernel`) of the observation at time `n` given the actions at times
 `0, …, n` and the observations at times `0, …, n - 1`. For it to exist, the observations must live
 in a standard Borel space.
 
-In particular, the observation kernel of every transducer over `ℕ` started in any state (the
-interface `I_{T,s}` of the paper) is represented by an interface.
+In particular, the interface of every transducer over `ℕ` started in any state (the `I_{T,s}` of
+the paper) is given step by step.
 
 ## Main results
 
-* `ProbabilityTheory.Kernel.toInterface`: the interface built from a kernel.
-* `ProbabilityTheory.Kernel.obsKernel_toInterface`: if `ν` is anticipation-free, the observation
-  kernel of `ν.toInterface` is `ν`.
-* `ProbabilityTheory.Kernel.anticipationFree_iff_exists_interface`: `ν` is anticipation-free iff
-  it is the observation kernel of some interface.
-* `Transducer.exists_interface`: the observation kernels of a transducer come from interfaces.
+* `ProbabilityTheory.Kernel.toStepInterface`: the step interface built from a kernel.
+* `ProbabilityTheory.Kernel.obsKernel_toStepInterface`: if `ν` is anticipation-free, the
+  observation kernel of `ν.toStepInterface` is `ν`.
+* `Interface.toStepInterface`, `Interface.toInterface_toStepInterface`: every interface over `ℕ`
+  is given by a step interface.
 -/
 
 open MeasureTheory ProbabilityTheory ProbabilityTheory.Kernel
@@ -66,14 +64,14 @@ instance (n : ℕ) : IsMarkovKernel (ν.stepLaw n) :=
 
 variable [StandardBorelSpace O] [Nonempty O]
 
-/-- The interface representing `ν`: the law at time `n` is a conditional kernel of the
+/-- The step interface representing `ν`: the law at time `n` is a conditional kernel of the
 observation of `ν` at time `n` given the actions up to time `n` and the earlier observations. -/
-def toInterface : Interface A O where
+def toStepInterface : StepInterface A O where
   κ n := ⟨(ν.stepLaw n).condKernel, inferInstance⟩
 
-/-- **Every anticipation-free kernel has an interface representation.** -/
-theorem obsKernel_toInterface (hν : ν.AnticipationFree) : ν.toInterface.obsKernel = ν := by
-  refine ν.toInterface.eq_obsKernel ν fun n a ↦ ?_
+/-- **Every anticipation-free kernel is given step by step.** -/
+theorem obsKernel_toStepInterface (hν : ν.AnticipationFree) : ν.toStepInterface.obsKernel = ν := by
+  refine ν.toStepInterface.eq_obsKernel ν fun n a ↦ ?_
   let r := restrictFin (n + 1) a
   -- Split the first `n + 1` observations into the first `n` and the last one.
   let split : (Fin (n + 1) → O) → (Fin n → O) × O := fun w ↦ (Fin.init w, w (Fin.last n))
@@ -101,18 +99,18 @@ theorem obsKernel_toInterface (hν : ν.AnticipationFree) : ν.toInterface.obsKe
   funext w
   exact (Fin.snoc_init_self w).symm
 
-/-- A kernel is anticipation-free iff it is the observation kernel of an interface. -/
-theorem anticipationFree_iff_exists_interface :
-    ν.AnticipationFree ↔ ∃ I : Interface A O, I.obsKernel = ν :=
-  ⟨fun hν ↦ ⟨ν.toInterface, ν.obsKernel_toInterface hν⟩,
-    fun ⟨I, hI⟩ ↦ hI ▸ I.anticipationFree_obsKernel⟩
-
 end ProbabilityTheory.Kernel
 
-/-- **The interface of a transducer is represented by an interface.** The observation kernel of
-a transducer over `ℕ` started in any state (the paper's `I_{T,s}`) is the observation kernel of an
-interface. -/
-theorem Transducer.exists_interface [StandardBorelSpace O] [Nonempty O]
-    (t : Transducer ℕ A O) (s : t.S) : ∃ I : Interface A O, I.obsKernel = t.obsKernel s :=
-  ⟨(t.obsKernel s).toInterface,
-    (t.obsKernel s).obsKernel_toInterface (t.anticipationFree_obsKernel s)⟩
+namespace Interface
+
+variable [StandardBorelSpace O] [Nonempty O] (I : Interface ℕ A O)
+
+/-- **The step interface of an interface over `ℕ`.** -/
+def toStepInterface : StepInterface A O :=
+  I.K.1.toStepInterface
+
+/-- **Every interface over `ℕ` is given step by step.** -/
+theorem toInterface_toStepInterface : I.toStepInterface.toInterface = I :=
+  Interface.ext (Subtype.ext (I.K.1.obsKernel_toStepInterface I.anticipationFree))
+
+end Interface

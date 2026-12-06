@@ -1,35 +1,37 @@
-import Transducers.InterfaceFuture
-import Transducers.Predictive.Sequences
+import Transducers.Nat.InterfaceFuture
+import Transducers.Nat.Predictive.Sequences
 
 /-!
 # Residual interfaces
 
-A *finite history* `h` is a number `h.1` of steps, with the actions and observations at times
-`0, …, h.1 - 1`. The *residual* of an interface `I` at `h` (the paper's `I_h`, Eq. (4)) is the law
-of the observations after `h`, given the actions after `h`, re-indexed to start at time `0`.
+A *finite history* `h` is a number `h.1` of steps, with the actions and observations at times `0, …,
+h.1 - 1`. The *residual* of an interface `I` at `h` (the paper's `I_h`, Eq. (4)) is the law of the
+observations after `h`, given the actions after `h`, re-indexed to start at time `0`.
 
 The paper defines `I_h` by conditioning on `h`, which only determines it when `h` has positive
 probability. Instead we read the residual off the Ionescu-Tulcea trajectory of `I`: lay `h` out as
 the trajectory up to time `h.1`, and run `Kernel.traj` from there. This is defined for every
 history, and involves no choice of conditional law.
 
-Everything in this file follows from one identity, `Interface.resid_map_splitFin`: after `h`, the
-next `j` observations are drawn from `Interface.horizon`, which only sees the next `j` actions, and
-the observations after them from the residual at the extended history. Its consequences are:
+Everything in this file follows from one identity, `StepInterface.resid_map_splitFin`: after `h`,
+the next `j` observations are drawn from `StepInterface.horizon`, which only sees the next `j`
+actions, and the observations after them from the residual at the extended history. Its consequences
+are:
 
-* the next `j` observations only depend on the next `j` actions (`Interface.resid_map_restrictFin`),
-  so the steps `u` have a probability `Interface.extProb h u` after `h`;
-* the chain rule `Interface.resid_cylinder`: the probability of the steps `u` followed by an event
-  `B` is `extProb h u` times the probability of `B` under the residual at `h` extended by `u`;
+* the next `j` observations only depend on the next `j` actions
+  (`StepInterface.resid_map_restrictFin`), so the steps `u` have a probability
+  `StepInterface.extProb h u` after `h`;
+* the chain rule `StepInterface.resid_cylinder`: the probability of the steps `u` followed by an
+  event `B` is `extProb h u` times the probability of `B` under the residual at `h` extended by `u`;
 * at extensions of positive probability, the residual is the conditional law of Eq. (4)
-  (`Interface.condResid_resid`).
+  (`StepInterface.condResid_resid`).
 
 ## Main results
 
-* `Interface.resid`: the residual of an interface at a finite history.
-* `Interface.resid_map_splitFin`: splitting the residual after `j` steps.
-* `Interface.resid_cylinder`, `Interface.extProb_append`: the chain rule.
-* `Interface.condResid_resid`: the residual agrees with Eq. (4).
+* `StepInterface.resid`: the residual of an interface at a finite history.
+* `StepInterface.resid_map_splitFin`: splitting the residual after `j` steps.
+* `StepInterface.resid_cylinder`, `StepInterface.extProb_append`: the chain rule.
+* `StepInterface.condResid_resid`: the residual agrees with Eq. (4).
 -/
 
 open MeasureTheory ProbabilityTheory Finset Preorder ProbabilityTheory.Kernel
@@ -88,9 +90,9 @@ end FinHist
 
 variable [MeasurableSpace A] [MeasurableSpace O]
 
-namespace Interface
+namespace StepInterface
 
-variable (I : Interface A O)
+variable (I : StepInterface A O)
 
 /-! ### Residuals -/
 
@@ -389,4 +391,4 @@ theorem condResid_resid (h u : FinHist A O) (hu : I.extProb h u ≠ 0) :
     I.resid_cylinder h b w c hB, ← mul_assoc, ENNReal.inv_mul_cancel hu (I.extProb_ne_top _ _),
     one_mul]
 
-end Interface
+end StepInterface

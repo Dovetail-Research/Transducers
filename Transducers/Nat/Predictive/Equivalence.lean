@@ -1,25 +1,27 @@
-import Transducers.Predictive.Residual
+import Transducers.Nat.Predictive.Residual
 
 /-!
 # Predictive equivalence
 
 Two histories are *predictively equivalent* if they have the same residual. By the chain rule,
 extending equivalent histories by the same steps keeps them equivalent, as long as the steps have
-positive probability (`Interface.resid_append_eq`). Steps of probability zero are dropped:
-`Interface.upd` extends a class of histories by some steps only if they have positive probability.
+positive probability (`StepInterface.resid_append_eq`). Steps of probability zero are dropped:
+`StepInterface.upd` extends a class of histories by some steps only if they have positive
+probability.
 
 Running these updates along a path of actions and observations, almost surely nothing is dropped:
 the run from the class of `h` is the class of `h` extended by the history so far
-(`Interface.ae_run_eq`). This is what makes the ε-transducer a transducer for the residuals.
+(`StepInterface.ae_run_eq`). This is what makes the ε-transducer a transducer for the residuals.
 
 ## Main results
 
-* `Interface.histSetoid`: predictive equivalence of histories.
-* `Interface.resid_append_eq`: predictive equivalence is preserved by extensions of positive
+* `StepInterface.histSetoid`: predictive equivalence of histories.
+* `StepInterface.resid_append_eq`: predictive equivalence is preserved by extensions of positive
   probability.
-* `Interface.upd`, `Interface.run`: updating a class of histories by some steps, and along a path.
-* `Interface.ae_run_eq`: for countable observations, almost surely the run from the class of `h` is
-  the class of `h` extended by the history so far.
+* `StepInterface.upd`, `StepInterface.run`: updating a class of histories by some steps, and along a
+  path.
+* `StepInterface.ae_run_eq`: for countable observations, almost surely the run from the class of `h`
+  is the class of `h` extended by the history so far.
 -/
 
 open MeasureTheory ProbabilityTheory ProbabilityTheory.Kernel
@@ -28,9 +30,9 @@ noncomputable section
 
 variable {A O : Type} [MeasurableSpace A] [MeasurableSpace O]
 
-namespace Interface
+namespace StepInterface
 
-variable (I : Interface A O)
+variable (I : StepInterface A O)
 
 /-! ### Predictive equivalence -/
 
@@ -129,4 +131,4 @@ theorem ae_run_eq [Countable O] (h : FinHist A O) (a : ℕ → A) :
   | succ n ih =>
     rw [run, ih, upd_mk, ite_eq_left_of_eq_true _ _ (eq_true (ho n)), FinHist.append_pref_succ]
 
-end Interface
+end StepInterface
