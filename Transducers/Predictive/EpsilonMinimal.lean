@@ -9,18 +9,17 @@ reduces to the ε-transducer `E(I)`.
 
 Here *predictive* is the paper's Definition 6 read literally (`Transducer.IsInterfacePredictive`):
 from every initial state `s`, at every time `n`, almost surely the interface of the state at time
-`n` (run from time `0`) is the residual of the interface of `s` at the history so far. The residual
-of a kernel at a history is defined by conditioning on the history, as in Eq. (4)
-(`ProbabilityTheory.Kernel.condResid`). Since the states of `t` must be sent to states of `E(I)` by
-a single map, the interface of each state must be a residual of `I`, which we assume.
+`n` (run from time `0`) is the residual of the interface of `s` at the history so far, defined by
+conditioning as in Eq. (4) (`ProbabilityTheory.Kernel.condResid`). By `Interface.condResid_resid`
+this is the residual of `Interface.resid` whenever the history has positive probability, so the
+ε-transducer is predictive in this sense, and a predictive transducer follows the runs of the
+ε-transducer. Since the states of `t` must be sent to states of `E(I)` by a single map, the
+interface of each state must be a residual of `I`, which we assume.
 
 Everything assumes countable actions and observations with measurable singletons.
 
 ## Main results
 
-* `ProbabilityTheory.Kernel.condResid`: the residual of a kernel at a history, by conditioning.
-* `Interface.condResid_resid`: at a history of positive probability, conditioning the residual
-  gives the residual of the extended history.
 * `Transducer.IsInterfacePredictive`: the paper's Definition 6.
 * `Interface.isInterfacePredictive_epsTransducer`: the ε-transducer is predictive in this sense.
 * `Transducer.IsInterfacePredictive.isReduction_epsTransducer`: Proposition 1, second part.
@@ -33,100 +32,6 @@ open scoped ENNReal
 noncomputable section
 
 variable {A O : Type} [MeasurableSpace A] [MeasurableSpace O]
-
-/-! ### Measures on sequences and countable spaces -/
-
-/-- A finite measure on sequences is determined by the laws of its first `n` entries. -/
-lemma measure_eq_of_map_restrictFin {β : Type} [MeasurableSpace β] {μ ν : Measure (ℕ → β)}
-    [IsFiniteMeasure μ] (h : ∀ n, μ.map (restrictFin n) = ν.map (restrictFin n)) : μ = ν := by
-  refine IsProjectiveLimit.unique (P := fun I ↦ μ.map I.restrict) (fun _ ↦ rfl) (fun I ↦ ?_)
-  have hI : ∀ i ∈ I, i < I.sup id + 1 := fun i hi ↦ Nat.lt_succ_of_le (Finset.le_sup (f := id) hi)
-  let g : (Fin (I.sup id + 1) → β) → (I → β) := fun x i ↦ x ⟨i, hI i i.2⟩
-  have hg : Measurable g := Measurable.of_eval fun i ↦ measurable_pi_apply _
-  have hr : (I.restrict : (ℕ → β) → (I → β)) = g ∘ restrictFin (I.sup id + 1) := rfl
-  simp only [hr]
-  rw [← Measure.map_map hg (measurable_restrictFin _), ← Measure.map_map hg
-    (measurable_restrictFin _), h]
-
-/-- Almost every point of a countable space has positive mass. -/
-lemma ae_measure_singleton_ne_zero {α : Type} [MeasurableSpace α] [Countable α]
-    [MeasurableSingletonClass α] (μ : Measure α) : ∀ᵐ x ∂μ, μ {x} ≠ 0 := by
-  rw [ae_iff]
-  simp only [ne_eq, not_not]
-  have : {x | μ {x} = 0} = ⋃ x ∈ {x | μ {x} = 0}, {x} := (Set.biUnion_of_singleton _).symm
-  rw [this, measure_biUnion_null_iff (Set.to_countable _)]
-  exact fun x hx ↦ hx
-
-/-! ### Residuals by conditioning -/
-
-/-- **The residual of a kernel at a history** (Eq. (4)): given the actions of `u` and then `c`,
-condition on the observations of `u`, and drop the first `u.1` observations. -/
-def ProbabilityTheory.Kernel.condResid (ν : Kernel (ℕ → A) (ℕ → O)) (u : FinHist A O)
-    (c : ℕ → A) : Measure (ℕ → O) :=
-  ((ν (glue u.2.1 c))[|restrictFin u.1 ⁻¹' {u.2.2}]).map (shiftBy u.1)
-
-namespace Interface
-
-variable (I : Interface A O) [MeasurableSingletonClass O]
-
-/-- **Conditioning a residual.** After `h`, conditioning on steps `u` of positive probability gives
-the residual at `h` extended by `u`. -/
-theorem condResid_resid (h u : FinHist A O) (hu : I.extProb h u ≠ 0) :
-    (I.resid h).condResid u = ⇑(I.resid (h.append u)) := by
-  obtain ⟨j, b, w⟩ := u
-  funext c
-  ext B hB
-  have hS : MeasurableSet (restrictFin j ⁻¹' {w} : Set (ℕ → O)) :=
-    measurable_restrictFin j (measurableSet_singleton w)
-  set μ := I.horizon h.1 j (Fin.append h.2.1 b) h.2.2
-  have hmass : I.resid h (glue b c) (restrictFin j ⁻¹' {w}) = μ {w} := by
-    rw [← Measure.map_apply (measurable_restrictFin j) (measurableSet_singleton w),
-      resid_map_restrictFin]
-  have hjoint : I.resid h (glue b c) (restrictFin j ⁻¹' {w} ∩ shiftBy j ⁻¹' B) =
-      I.resid (h.append ⟨j, b, w⟩) c B * μ {w} := by
-    have hsplit := congrArg (fun ν : Measure ((Fin j → O) × (ℕ → O)) ↦ ν ({w} ×ˢ B))
-      (I.resid_map_split h j b c)
-    rw [Measure.map_apply ((measurable_restrictFin j).prodMk (measurable_shiftBy j))
-      ((measurableSet_singleton w).prod hB), Measure.compProd_apply_prod
-      (measurableSet_singleton w) hB, lintegral_singleton, comap_apply] at hsplit
-    have e : (restrictFin j ⁻¹' {w} ∩ shiftBy j ⁻¹' B : Set (ℕ → O)) =
-        (fun a ↦ (restrictFin j a, shiftBy j a)) ⁻¹' ({w} ×ˢ B) := rfl
-    rw [e, hsplit]
-    rfl
-  have hne : μ {w} ≠ 0 := hu
-  have hfin : μ {w} ≠ ∞ := measure_ne_top _ _
-  rw [condResid, Measure.map_apply (measurable_shiftBy j) hB, cond_apply hS, hmass, hjoint,
-    mul_comm, mul_assoc, ENNReal.mul_inv_cancel hne hfin, mul_one]
-
-/-- Almost surely, the history so far has positive probability. -/
-lemma ae_extProb_pref_ne_zero [Countable O] (h : FinHist A O) (n : ℕ) (a : ℕ → A) :
-    ∀ᵐ o ∂I.resid h a, I.extProb h (FinHist.pref n a o) ≠ 0 := by
-  have h1 := ae_measure_singleton_ne_zero ((I.resid h a).map (restrictFin n))
-  rw [I.resid_map_restrictFin'] at h1
-  exact ae_of_ae_map
-    (p := fun v ↦ I.horizon h.1 n (Fin.append h.2.1 (restrictFin n a)) h.2.2 {v} ≠ 0)
-    (measurable_restrictFin n).aemeasurable (by rwa [I.resid_map_restrictFin'])
-
-omit [MeasurableSingletonClass O] in
-/-- A residual only depends on the actions so far. -/
-lemma resid_map_restrictFin_congr (h : FinHist A O) (n : ℕ) {x y : ℕ → A}
-    (hxy : ∀ i < n, x i = y i) :
-    (I.resid h x).map (restrictFin n) = (I.resid h y).map (restrictFin n) := by
-  rw [I.resid_map_restrictFin', I.resid_map_restrictFin',
-    show restrictFin n x = restrictFin n y from funext fun i ↦ hxy i i.isLt]
-
-omit [MeasurableSingletonClass O] in
-/-- Classes of histories are determined by their residuals. -/
-lemma residQ_injective {q q' : Quotient I.histSetoid} (hq : I.residQ q = I.residQ q') : q = q' := by
-  induction q using Quotient.inductionOn
-  induction q' using Quotient.inductionOn
-  exact Quotient.sound hq
-
-lemma EpsState.eq_of_residQ_eq {c c' : I.EpsState} (hc : I.residQ c.val = I.residQ c'.val) :
-    c = c' :=
-  EpsState.ext (I.residQ_injective hc)
-
-end Interface
 
 /-! ### Predictive transducers in the sense of the paper -/
 
@@ -219,7 +124,7 @@ theorem IsInterfacePredictive.isReduction_epsTransducer {I : Interface A O} {t :
   let φ : t.S → I.EpsState := fun s ↦ (hres s).choose
   have hφ : ∀ s, t.obsKernel s = I.residQ (φ s).val := fun s ↦ (hres s).choose_spec
   have hφ_iff : ∀ s c, φ s = c ↔ t.obsKernel s = I.residQ c.val := fun s c ↦
-    ⟨fun h ↦ h ▸ hφ s, fun h ↦ Interface.EpsState.eq_of_residQ_eq I ((hφ s).symm.trans h)⟩
+    ⟨fun h ↦ h ▸ hφ s, fun h ↦ Interface.EpsState.eq_of_residQ_eq ((hφ s).symm.trans h)⟩
   have hφm : Measurable φ := by
     refine measurable_to_countable' fun c ↦ ?_
     have : φ ⁻¹' {c} = {s | t.obsKernel s = I.residQ c.val} := by
@@ -285,18 +190,13 @@ theorem IsInterfacePredictive.isReduction_epsTransducer {I : Interface A O} {t :
     · exact ⟨s', hs'⟩
     obtain ⟨j, b, w⟩ := u
     rcases j with _ | m
-    · refine ⟨s', hs'.trans (Quotient.sound ?_)⟩
-      change I.resid h = I.resid _
-      congr 1
-      exact Sigma.ext rfl (heq_of_eq (Prod.ext (funext fun (i : Fin (h.1 + 0)) ↦
-        (fin_append_apply_of_lt _ _ i i.isLt).symm) (funext fun (i : Fin (h.1 + 0)) ↦
-          (fin_append_apply_of_lt _ _ i i.isLt).symm)))
+    · exact ⟨s', by rw [FinHist.append_eq_self]; exact hs'⟩
     -- Run `t` on the actions of `u`, and pick a run whose history is `u`.
     set a := glue b fun _ ↦ b 0
     have hE : t.K.1 (s', a) ((fun y m ↦ (y m).2) ⁻¹' (restrictFin (m + 1) ⁻¹' {w})) ≠ 0 := by
       rw [← Measure.map_apply hobs (measurable_restrictFin _ (measurableSet_singleton w)),
         ← obsKernel_apply, hs, ← Measure.map_apply (measurable_restrictFin _)
-          (measurableSet_singleton w), I.resid_map_restrictFin]
+          (measurableSet_singleton w), I.resid_glue_map_restrictFin]
       exact hu
     obtain ⟨y, hyw, hy⟩ : ∃ y : ℕ → t.S × O, restrictFin (m + 1) (fun n ↦ (y n).2) = w ∧
         ⇑(t.obsKernel (y m).1) =

@@ -1,4 +1,4 @@
-import Transducers.Predictive.Residual
+import Transducers.Predictive.Equivalence
 import Transducers.Predictive.Basic
 
 /-!
@@ -27,47 +27,6 @@ open MeasureTheory ProbabilityTheory ProbabilityTheory.Kernel
 noncomputable section
 
 variable {A O : Type} [MeasurableSpace A] [MeasurableSpace O]
-
-/-! ### Extending and re-indexing sequences -/
-
-/-- Extend a sequence on `Set.Iic d` to `ℕ` by repeating its last entry. -/
-def extendIic {β : Type} (d : ℕ) (b : Set.Iic d → β) : ℕ → β :=
-  fun i ↦ if h : i ≤ d then b ⟨i, Set.mem_Iic.2 h⟩ else b ⟨d, Set.mem_Iic.2 le_rfl⟩
-
-@[fun_prop]
-lemma measurable_extendIic {β : Type} [MeasurableSpace β] (d : ℕ) :
-    Measurable (extendIic (β := β) d) :=
-  Measurable.of_eval fun i ↦ by
-    unfold extendIic
-    split_ifs <;> exact measurable_pi_apply _
-
-lemma extendIic_restrictIic {β : Type} (d : ℕ) (x : ℕ → β) {i : ℕ} (hi : i ≤ d) :
-    extendIic d (restrictIic d x) i = x i := by
-  simp [extendIic, restrictIic, hi]
-
-/-- Re-index a sequence on `Set.Ioi d` to start at `0`. -/
-def unshiftIoi {β : Type} (d : ℕ) (c : Set.Ioi d → β) : ℕ → β :=
-  fun m ↦ c ⟨d + 1 + m, Set.mem_Ioi.2 (by omega)⟩
-
-@[fun_prop]
-lemma measurable_unshiftIoi {β : Type} [MeasurableSpace β] (d : ℕ) :
-    Measurable (unshiftIoi (β := β) d) :=
-  Measurable.of_eval fun _ ↦ measurable_pi_apply _
-
-/-- Re-index a sequence starting at `0` to start after `d`. -/
-def reindexIoi {β : Type} (d : ℕ) (y : ℕ → β) : Set.Ioi d → β := fun e ↦ y (e - (d + 1))
-
-@[fun_prop]
-lemma measurable_reindexIoi {β : Type} [MeasurableSpace β] (d : ℕ) :
-    Measurable (reindexIoi (β := β) d) :=
-  Measurable.of_eval fun _ ↦ measurable_pi_apply _
-
-lemma shiftBy_glue {β : Type} {j : ℕ} (v : Fin j → β) (r : ℕ → β) : shiftBy j (glue v r) = r :=
-  funext fun n ↦ by simp [shiftBy, glue]
-
-lemma glue_of_lt {β : Type} {j : ℕ} (v : Fin j → β) (r r' : ℕ → β) {i : ℕ} (hi : i < j) :
-    glue v r i = glue v r' i := by
-  simp [glue, hi]
 
 namespace Interface
 
@@ -100,6 +59,10 @@ variable {I}
 
 /-- The class of the empty history. -/
 def init : I.EpsState := ⟨⟦FinHist.empty⟧, Reachable.empty⟩
+
+/-- States are determined by their residuals. -/
+lemma eq_of_residQ_eq {s s' : I.EpsState} (hs : I.residQ s.val = I.residQ s'.val) : s = s' :=
+  EpsState.ext (I.residQ_injective hs)
 
 /-- One step: the action `x` and the observation `y`. -/
 def step (s : I.EpsState) (x : A) (y : O) : I.EpsState :=
@@ -166,11 +129,11 @@ lemma measurable_path' (s : I.EpsState) (a : ℕ → A) : Measurable (s.path a) 
 /-- The path up to time `d`, as a function of the first `d + 1` observations. -/
 def pastPath (s : I.EpsState) (a : ℕ → A) (d : ℕ) (v : Fin (d + 1) → O) :
     Set.Iic d → I.EpsState × O :=
-  restrictIic d (s.path a (glue v fun _ ↦ v 0))
+  restrictIic d (s.path a (extendFin d v))
 
 omit [Countable A] [MeasurableSingletonClass A] [Countable O] in
 lemma pastPath_state (s : I.EpsState) (a : ℕ → A) (d : ℕ) (v : Fin (d + 1) → O) :
-    (s.pastPath a d v ⟨d, Set.mem_Iic.2 le_rfl⟩).1 = s.run a (glue v fun _ ↦ v 0) (d + 1) :=
+    (s.pastPath a d v ⟨d, Set.mem_Iic.2 le_rfl⟩).1 = s.run a (extendFin d v) (d + 1) :=
   rfl
 
 omit [Countable A] [MeasurableSingletonClass A] [Countable O] in
@@ -183,23 +146,23 @@ lemma restrictIic_path (s : I.EpsState) {d : ℕ} {a a' : ℕ → A} (ha : ∀ i
   have he' : e ≤ d := Set.mem_Iic.1 he
   simp only [pastPath, restrictIic, path]
   refine Prod.ext (s.run_congr (m := e + 1) (fun i hi ↦ ha i (by omega))
-    (fun i hi ↦ glue_of_lt (i := i) v r _ (by omega)))
-    (glue_of_lt (i := e) v r (fun _ ↦ v 0) (by omega))
+    (fun i hi ↦ glue_eq_extendFin_of_lt v r (by omega)))
+    (glue_eq_extendFin_of_lt v r (by omega))
 
 omit [Countable A] [MeasurableSingletonClass A] [Countable O] in
 /-- The path after time `d` is the path from the state at time `d`, on the later actions and
 observations. -/
 lemma restrictIoi_path (s : I.EpsState) (a : ℕ → A) (d : ℕ) (v : Fin (d + 1) → O) (r : ℕ → O) :
     restrictIoi d (s.path a (glue v r)) =
-      reindexIoi d ((s.run a (glue v fun _ ↦ v 0) (d + 1)).path (shiftBy (d + 1) a) r) := by
+      reindexIoi d ((s.run a (extendFin d v) (d + 1)).path (shiftBy (d + 1) a) r) := by
   funext e
   obtain ⟨e, he⟩ := e
   have he' : d < e := Set.mem_Ioi.1 he
   simp only [restrictIoi, reindexIoi, path]
   refine Prod.ext ?_ ?_
   · rw [show e + 1 = (d + 1) + (e - (d + 1) + 1) by omega, run_add, shiftBy_glue,
-      s.run_congr (m := d + 1) (a' := a) (o' := glue v fun _ ↦ v 0) (fun _ _ ↦ rfl)
-        (fun i hi ↦ glue_of_lt v r _ hi)]
+      s.run_congr (m := d + 1) (a' := a) (o' := extendFin d v) (fun _ _ ↦ rfl)
+        (fun i hi ↦ glue_eq_extendFin_of_lt v r hi)]
   · simp only [glue, show ¬ e < d + 1 by omega, ↓reduceDIte]
 
 end EpsState
@@ -257,28 +220,25 @@ theorem isCausalMarkov_epsKernel : I.epsKernel.IsCausalMarkov := by
       ((measurable_restrictIoi d).comp ((s.measurable_path' a).comp (measurable_glue v)) :)
   -- The residual at the state at time `d`, on the later actions.
   let R : Kernel (Fin (d + 1) → O) (ℕ → O) := ofFunOfCountable fun v ↦
-    I.residQ (s.run a (glue v fun _ ↦ v 0) (d + 1)).val (shiftBy (d + 1) a)
+    I.residQ (s.run a (extendFin d v) (d + 1)).val (shiftBy (d + 1) a)
   have : IsMarkovKernel R := ⟨fun v ↦ inferInstanceAs (IsProbabilityMeasure (I.residQ _ _))⟩
-  have hRv : ∀ v, R v = I.residQ (s.run a (glue v fun _ ↦ v 0) (d + 1)).val (shiftBy (d + 1) a) :=
+  have hRv : ∀ v, R v = I.residQ (s.run a (extendFin d v) (d + 1)).val (shiftBy (d + 1) a) :=
     fun _ ↦ rfl
   -- The split of the observations after `d + 1` steps.
   set μ := I.horizon h.1 (d + 1) (Fin.append h.2.1 (restrictFin (d + 1) a)) h.2.2
-  let F : Kernel (Fin (d + 1) → O) (ℕ → O) := (I.futureFrom (h.1 + (d + 1))).comap
-    (fun v ↦ (glue (Fin.append h.2.1 (restrictFin (d + 1) a)) (shiftBy (d + 1) a),
-      Fin.append h.2.2 v)) (measurable_const.prodMk (measurable_fin_append_right _))
-  have hsplit : (I.resid h a).map (fun y ↦ (restrictFin (d + 1) y, shiftBy (d + 1) y)) =
-      μ ⊗ₘ F := by
-    rw [← I.resid_map_split, glue_restrictFin_shiftBy]
+  let F := I.residAfter h (restrictFin (d + 1) a) (shiftBy (d + 1) a)
+  have hsplit : (I.resid h a).map (splitFin (d + 1)) = μ ⊗ₘ F := by
+    rw [← I.resid_map_splitFin, glue_restrictFin_shiftBy]
   -- Almost surely, the residual at the state at time `d` is the one of the history so far.
   have hR : ∀ᵐ v ∂μ, F v = R v := by
-    have hμ : μ = (I.resid h a).map (restrictFin (d + 1)) := (I.resid_map_restrictFin' h _ a).symm
+    have hμ : μ = (I.resid h a).map (restrictFin (d + 1)) := (I.resid_map_restrictFin h _ a).symm
     rw [hμ, ae_map_iff
       (measurable_restrictFin (d + 1)).aemeasurable (Set.to_countable _).measurableSet]
     filter_upwards [I.ae_run_eq h a] with o ho
-    have h1 : s.run a (glue (restrictFin (d + 1) o) fun _ ↦ restrictFin (d + 1) o 0) (d + 1) =
+    have h1 : s.run a (extendFin d (restrictFin (d + 1) o)) (d + 1) =
         s.run a o (d + 1) :=
-      s.run_congr (fun _ _ ↦ rfl) (fun i hi ↦ by simp [glue, restrictFin, hi])
-    rw [hRv, h1, EpsState.run_val, hs, ho (d + 1), residQ_mk, resid_apply, comap_apply]
+      s.run_congr (fun _ _ ↦ rfl) (fun i hi ↦ by simp [extendFin, restrictFin, hi])
+    rw [residAfter_apply, hRv, h1, EpsState.run_val, hs, ho (d + 1), residQ_mk]
     rfl
   -- The future after time `d` is drawn from `R`, from the state at time `d`.
   have hfuture : ∀ v, (R v).map (fun r ↦ restrictIoi d (s.path a (glue v r))) =
@@ -303,19 +263,17 @@ theorem isCausalMarkov_epsKernel : I.epsKernel.IsCausalMarkov := by
       simp only [Function.comp_apply]
       conv_lhs => rw [← glue_restrictFin_shiftBy (d + 1) o]
       exact s.restrictIic_path ha' _ _
-    rw [hfun, ← Measure.map_map hP (measurable_restrictFin _), I.resid_map_restrictFin', hra]
+    rw [hfun, ← Measure.map_map hP (measurable_restrictFin _), I.resid_map_restrictFin, hra]
   calc (I.epsKernel (s, a)).map (splitIicIoi d)
-      = ((I.resid h a).map (fun y ↦ (restrictFin (d + 1) y, shiftBy (d + 1) y))).map
+      = ((I.resid h a).map (splitFin (d + 1))).map
           (fun p ↦ (s.pastPath a d p.1, restrictIoi d (s.path a (glue p.1 p.2)))) := by
         have hPQ : Measurable fun p : (Fin (d + 1) → O) × (ℕ → O) ↦
             (s.pastPath a d p.1, restrictIoi d (s.path a (glue p.1 p.2))) :=
           (hP.comp measurable_fst).prodMk hQ
-        have hsp : Measurable fun y : ℕ → O ↦ (restrictFin (d + 1) y, shiftBy (d + 1) y) :=
-          (measurable_restrictFin _).prodMk (measurable_shiftBy _)
         rw [epsKernel_apply, hs, residQ_mk, Measure.map_map (MeasurableEquiv.measurable _)
-          (s.measurable_path' a), Measure.map_map hPQ hsp]
+          (s.measurable_path' a), Measure.map_map hPQ (measurable_splitFin _)]
         refine congrArg (Measure.map · (I.resid h a)) (funext fun o ↦ ?_)
-        simp only [Function.comp_apply, splitIicIoi_apply]
+        simp only [Function.comp_apply, splitIicIoi_apply, splitFin]
         conv_lhs => rw [← glue_restrictFin_shiftBy (d + 1) o]
         exact Prod.ext (s.restrictIic_path (fun _ _ ↦ rfl) _ _) rfl
     _ = (μ ⊗ₘ R).map
