@@ -24,11 +24,11 @@ of `t`. -/
 @[ext]
 structure Transducer.Hom where
   φ : t.S → t'.S
-  hφ : Measurable φ
+  hφ : Measurable φ := by fun_prop
   f : O → O'
-  hf : Measurable f
+  hf : Measurable f := by fun_prop
   g : A → A'
-  hg : Measurable g
+  hg : Measurable g := by fun_prop
   compat : t'.K.1.comap (fun x ↦ (φ x.1, fun d ↦ g (x.2 d))) (by fun_prop) =
     t.K.1.map (fun y d ↦ Prod.map φ f (y d))
 
@@ -56,11 +56,8 @@ variable (t) in
 /-- The identity homomorphism. -/
 protected def id : t.Hom t where
   φ := _root_.id
-  hφ := measurable_id
   f := _root_.id
-  hf := measurable_id
   g := _root_.id
-  hg := measurable_id
   compat := by
     change t.K.1.comap _root_.id measurable_id = t.K.1.map _root_.id
     rw [comap_id, map_id]
@@ -68,11 +65,8 @@ protected def id : t.Hom t where
 /-- The composition of two homomorphisms. -/
 def comp (h' : t'.Hom t'') (h : t.Hom t') : t.Hom t'' where
   φ := h'.φ ∘ h.φ
-  hφ := h'.hφ.comp h.hφ
   f := h'.f ∘ h.f
-  hf := h'.hf.comp h.hf
   g := h'.g ∘ h.g
-  hg := h'.hg.comp h.hg
   compat := by
     calc t''.K.1.comap (fun x ↦ ((h'.φ ∘ h.φ) x.1, fun d ↦ (h'.g ∘ h.g) (x.2 d))) _
         = (t''.K.1.comap (fun x ↦ (h'.φ x.1, fun d ↦ h'.g (x.2 d))) (by fun_prop)).comap
@@ -173,11 +167,8 @@ theorem Transducer.isMin_of_subsingleton (t : Transducer T A O) [Subsingleton t.
     rw [Subsingleton.elim a' b']⟩
   refine ⟨{
       φ := fun _ ↦ c
-      hφ := measurable_const
       f := id
-      hf := measurable_id
       g := id
-      hg := measurable_id
       compat := ?_ },
     fun b ↦ ⟨h.φ c, Subsingleton.elim _ _⟩, rfl, rfl⟩
   ext1 x

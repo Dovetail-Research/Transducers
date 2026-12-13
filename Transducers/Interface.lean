@@ -18,8 +18,8 @@ given the history so far: see `StepInterface`.
 
 * `Interface`: interfaces.
 * `Transducer.interface`: the interface of a transducer started in a state.
-* `Interface.reindex`, `Transducer.interface_reindex`: reindexing an interface along an order
-  isomorphism of times, compatibly with reindexing transducers.
+* `Interface.reindex`, `Transducer.interface_reindex`: reindexing an interface along a change of
+  time, compatibly with reindexing transducers.
 -/
 
 open MeasureTheory ProbabilityTheory ProbabilityTheory.Kernel
@@ -51,45 +51,56 @@ namespace Interface
 
 /-! ### Reindexing -/
 
-variable (I : Interface T A O) (e : T ≃o T')
+variable (I : Interface T A O) (f : T → T') (g : T' → T)
 
-/-- The kernel of the reindexed interface: feed the actions read at `e`, and read the
-observations at `e.symm`. -/
+/-- The kernel of the reindexed interface: feed the actions read at `f`, and read the
+observations at `g`. -/
 def reindexKernel : Kernel (T' → A) (T' → O) :=
-  (I.K.1.comap e.pullPath (by fun_prop)).map e.symm.pullPath
+  (I.K.1.comap (pullPath f) (by fun_prop)).map (pullPath g)
 
-instance : IsMarkovKernel (I.reindexKernel e) :=
+instance : IsMarkovKernel (I.reindexKernel f g) :=
   IsMarkovKernel.map _ (by fun_prop)
 
+omit [LinearOrder T'] in
 lemma reindexKernel_apply (a : T' → A) :
-    I.reindexKernel e a = (I.K.1 (e.pullPath a)).map e.symm.pullPath := by
+    I.reindexKernel f g a = (I.K.1 (pullPath f a)).map (pullPath g) := by
   rw [reindexKernel, Kernel.map_apply _ (by fun_prop), comap_apply]
 
-lemma anticipationFree_reindexKernel : (I.reindexKernel e).AnticipationFree := by
+variable {f g}
+
+lemma anticipationFree_reindexKernel (hfg : GaloisConnection f g) :
+    (I.reindexKernel f g).AnticipationFree := by
   intro d x y hxy
-  have hpast : ∀ z : T' → A, (I.reindexKernel e z).map (restrictIic d) =
-      ((I.K.1 (e.pullPath z)).map (restrictIic (e.symm d))).map (e.pushIic d) := fun z ↦ by
+  have hO : Set.MapsTo g (Set.Iic d) (Set.Iic (g d)) := fun _ hj ↦ hfg.monotone_u hj
+  have hpast : ∀ z : T' → A, (I.reindexKernel f g z).map (restrictIic d) =
+      ((I.K.1 (pullPath f z)).map (restrictIic (g d))).map hO.pull := fun z ↦ by
     rw [reindexKernel_apply, Measure.map_map (by fun_prop) (by fun_prop),
       Measure.map_map (by fun_prop) (by fun_prop)]
     rfl
-  have hr : restrictIic (e.symm d) (e.pullPath x) = restrictIic (e.symm d) (e.pullPath y) :=
-    funext fun i ↦ congrFun hxy ⟨e i, Set.mem_Iic.2 (e.le_symm_apply.1 i.2)⟩
-  rw [hpast, hpast, I.anticipationFree (e.symm d) _ _ hr]
+  have hr : restrictIic (g d) (pullPath f x) = restrictIic (g d) (pullPath f y) :=
+    funext fun i ↦ congrFun hxy ⟨f i, Set.mem_Iic.2 (hfg.l_le i.2)⟩
+  rw [hpast, hpast, I.anticipationFree (g d) _ _ hr]
 
-/-- **Reindexing an interface** along an order isomorphism `e : T ≃o T'` of times. -/
-def reindex : Interface T' A O :=
-  ⟨⟨I.reindexKernel e, inferInstance⟩, I.anticipationFree_reindexKernel e⟩
+/-- **Reindexing an interface** along maps `f : T → T'` and `g : T' → T` forming a Galois
+connection: feed the actions read at `f`, and read the observations at `g`. -/
+def reindex (hfg : GaloisConnection f g) : Interface T' A O :=
+  ⟨⟨I.reindexKernel f g, inferInstance⟩, I.anticipationFree_reindexKernel hfg⟩
 
-lemma reindex_K_apply (a : T' → A) :
-    (I.reindex e).K.1 a = (I.K.1 (e.pullPath a)).map e.symm.pullPath :=
-  I.reindexKernel_apply e a
+lemma reindex_K_apply (hfg : GaloisConnection f g) (a : T' → A) :
+    (I.reindex hfg).K.1 a = (I.K.1 (pullPath f a)).map (pullPath g) :=
+  I.reindexKernel_apply f g a
+
+/-- **Reindexing an interface along an order isomorphism** `e : T ≃o T'`. -/
+abbrev reindexIso (e : T ≃o T') : Interface T' A O :=
+  I.reindex e.to_galoisConnection
 
 end Interface
 
 /-- The interface of a reindexed transducer is the reindexed interface. -/
-theorem Transducer.interface_reindex (t : Transducer T A O) (e : T ≃o T') (s : t.S) :
-    (t.reindex e).interface s = (t.interface s).reindex e := by
+theorem Transducer.interface_reindex (t : Transducer T A O) {f : T → T'} {g : T' → T}
+    (hfg : GaloisConnection f g) (hg : StrictMono g) (s : t.S) :
+    (t.reindex hfg hg).interface s = (t.interface s).reindex hfg := by
   refine Interface.ext (Subtype.ext (Kernel.ext fun a ↦ ?_))
-  change (t.reindex e).obsKernel s a = _
+  change (t.reindex hfg hg).obsKernel s a = _
   rw [obsKernel_reindex]
-  exact ((t.interface s).reindex_K_apply e a).symm
+  exact ((t.interface s).reindex_K_apply hfg a).symm
