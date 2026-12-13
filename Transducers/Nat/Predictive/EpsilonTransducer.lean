@@ -15,6 +15,8 @@ discrete σ-algebra, which makes every map out of countable data measurable.
 ## Main results
 
 * `StepInterface.epsTransducer`: the ε-transducer of an interface.
+* `StepInterface.epsKernel_map_splitIicIoi`: after every time, the ε-kernel continues as itself,
+  restarted from the state reached.
 * `StepInterface.obsKernel_epsTransducer`: from the class of `h`, it has the residual `I_h` as
   observation kernel; in particular it implements `I` from the class of the empty history
   (`StepInterface.interface_epsTransducer_init`, first half of Proposition 1).
@@ -208,10 +210,12 @@ lemma epsFuture_apply (d : ℕ) (z : I.EpsState) (c : Set.Ioi d → A) :
       ((I.residQ z.val (unshiftIoi d c)).map (z.path (unshiftIoi d c))).map (reindexIoi d) := by
   rw [epsFuture, Kernel.map_apply _ (measurable_reindexIoi d), comap_apply, epsKernel_apply]
 
-/-- **The ε-kernel is causal and Markov.** -/
-theorem isCausalMarkov_epsKernel : I.epsKernel.IsCausalMarkov := by
-  intro d
-  refine ⟨I.epsPast d, I.epsFuture d, inferInstance, inferInstance, fun s a ↦ ?_⟩
+/-- **The ε-kernel splits at every time `d`** into its past up to `d`, followed by the ε-kernel
+itself restarted from the state at `d`, on the later actions (`StepInterface.epsFuture`). -/
+theorem epsKernel_map_splitIicIoi (d : ℕ) (s : I.EpsState) (a : ℕ → A) :
+    (I.epsKernel (s, a)).map (splitIicIoi d) =
+      I.epsPast d (s, restrictIic d a) ⊗ₘ (I.epsFuture d).comap
+        (fun z ↦ ((z ⟨d, Set.mem_Iic.2 le_rfl⟩).1, restrictIoi d a)) (by fun_prop) := by
   obtain ⟨h, hs⟩ : ∃ h, s.val = ⟦h⟧ := ⟨s.val.out, (Quotient.out_eq _).symm⟩
   have hP : Measurable (s.pastPath a d) := measurable_of_countable _
   have hQ : Measurable fun p : (Fin (d + 1) → O) × (ℕ → O) ↦
@@ -283,6 +287,10 @@ theorem isCausalMarkov_epsKernel : I.epsKernel.IsCausalMarkov := by
           (fun z ↦ ((z ⟨d, Set.mem_Iic.2 le_rfl⟩).1, restrictIoi d a)) (by fun_prop) :=
         Measure.map_compProd_eq μ R hP hQ _ hfuture
     _ = _ := by rw [hpastK]
+
+/-- **The ε-kernel is causal and Markov.** -/
+theorem isCausalMarkov_epsKernel : I.epsKernel.IsCausalMarkov := fun d ↦
+  ⟨I.epsPast d, I.epsFuture d, inferInstance, inferInstance, I.epsKernel_map_splitIicIoi d⟩
 
 /-- **The ε-transducer of an interface** (Definition 7). -/
 def epsTransducer : Transducer ℕ A O where

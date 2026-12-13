@@ -82,6 +82,7 @@ depend on the time step.
 | `Nat/Predictive/Equivalence.lean` | Predictive equivalence of histories (`StepInterface.histSetoid`), updating classes of histories, and the almost-sure behaviour of runs (`StepInterface.ae_run_eq`). |
 | `Nat/Predictive/EpsilonTransducer.lean` | The ε-transducer `E(I)` (`StepInterface.epsTransducer`, [1] Definition 7): it implements `I`, and is deterministic, hence predictive (first part of [1] Proposition 1). |
 | `Nat/Predictive/EpsilonMinimal.lean` | Predictive transducers in the literal sense of [1] Definition 6 (`Transducer.IsInterfacePredictive`), and minimality of the ε-transducer: every such transducer implementing `I` reduces to `E(I)` (second part of [1] Proposition 1). |
+| `Nat/Predictive/EpsilonStationary.lean` | The ε-transducer, moved to the positive times along `Nat.succOrderIso : n ↦ n + 1`, is stationary (`StepInterface.isStationary_epsTransducer`), so it satisfies the stationarity assumption of [1] Definition 1. More generally, a transducer over `ℕ` that continues after every time as itself restarted is stationary (`Transducer.isStationary_reindexIso_of_restart`). |
 
 ## Dependencies between files
 
@@ -108,3 +109,4 @@ Each file and the library files it imports directly:
 | `Nat/Predictive/Equivalence` | `Nat/Predictive/Residual` |
 | `Nat/Predictive/EpsilonTransducer` | `Nat/Predictive/Equivalence`, `Predictive/Basic` |
 | `Nat/Predictive/EpsilonMinimal` | `Nat/Predictive/EpsilonTransducer`, `Hom` |
+| `Nat/Predictive/EpsilonStationary` | `Nat/Predictive/EpsilonTransducer`, `Stationary/Basic` |
