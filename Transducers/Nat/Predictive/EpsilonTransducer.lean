@@ -17,7 +17,7 @@ discrete σ-algebra, which makes every map out of countable data measurable.
 * `StepInterface.epsTransducer`: the ε-transducer of an interface.
 * `StepInterface.epsKernel_map_splitIicIoi`: after every time, the ε-kernel continues as itself,
   restarted from the state reached.
-* `StepInterface.interface_K_epsTransducer`: from the class of `h`, it has the residual `I_h` as
+* `StepInterface.coe_interface_epsTransducer`: from the class of `h`, it has the residual `I_h` as
   interface; in particular it implements `I` from the class of the empty history
   (`StepInterface.interface_epsTransducer_init`, first half of Proposition 1).
 * `StepInterface.isDeterministic_epsTransducer`, `StepInterface.isPredictive_epsTransducer`: it is
@@ -299,10 +299,10 @@ def epsTransducer : Transducer ℕ A O where
   causalMarkov := I.isCausalMarkov_epsKernel
 
 /-- From the class of a history, the ε-transducer has the residual as interface. -/
-theorem interface_K_epsTransducer (s : I.EpsState) :
-    (I.epsTransducer.interface s).K.1 = I.residQ s.val := by
+theorem coe_interface_epsTransducer (s : I.EpsState) :
+    ↑(I.epsTransducer.interface s) = I.residQ s.val := by
   ext1 a
-  erw [Transducer.interface_K_apply (t := I.epsTransducer) (s := s)]
+  erw [Transducer.interface_apply (t := I.epsTransducer) (s := s)]
   change (I.epsKernel (s, a)).map (fun (y : ℕ → I.EpsState × O) n ↦ (y n).2) = _
   rw [epsKernel_apply, Measure.map_map (by fun_prop) (s.measurable_path' a)]
   exact Measure.map_id'
@@ -311,9 +311,9 @@ theorem interface_K_epsTransducer (s : I.EpsState) :
 of the empty history, its interface is the one given by `I`. -/
 theorem interface_epsTransducer_init :
     I.epsTransducer.interface EpsState.init = I.toInterface := by
-  refine Interface.ext (Subtype.ext ?_)
-  change (I.epsTransducer.interface EpsState.init).K.1 = I.obsKernel
-  rw [interface_K_epsTransducer]
+  refine Interface.ext ?_
+  change ↑(I.epsTransducer.interface EpsState.init) = I.obsKernel
+  rw [coe_interface_epsTransducer]
   exact I.resid_empty
 
 /-- **The ε-transducer is deterministic**: its state is a function of the initial state and the
@@ -324,7 +324,7 @@ theorem isDeterministic_epsTransducer : I.epsTransducer.IsDeterministic := by
     measurable_of_countable _
   refine ⟨fun d p ↦ EpsState.run (I := I) p.1 (extendIic d p.2.1) (extendIic d p.2.2) (d + 1), hσ,
     fun (s : I.EpsState) a ↦ ?_⟩
-  erw [interface_K_epsTransducer]
+  erw [coe_interface_epsTransducer]
   refine (I.epsKernel_apply s a).trans
     (congrArg (Measure.map · (I.residQ s.val a)) (funext fun o ↦ funext fun n ↦ ?_))
   exact Prod.ext (EpsState.run_congr _ (fun i hi ↦ (extendIic_restrictIic n a (by omega)).symm)

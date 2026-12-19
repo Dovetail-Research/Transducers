@@ -126,8 +126,8 @@ omit [MeasurableSpace T] in
 the actions and the observations up to `d`. -/
 def IsFutureKernel (I : Interface T A O) (d : T)
     (F : Kernel ((T → A) × (Set.Iic d → O)) (Set.Ioi d → O)) : Prop :=
-  ∀ a, (I.K.1 a).map (splitIicIoi d) =
-    (I.K.1 a).map (restrictIic d) ⊗ₘ F.comap (Prod.mk a) measurable_prodMk_left
+  ∀ a, (I a).map (splitIicIoi d) =
+    (I a).map (restrictIic d) ⊗ₘ F.comap (Prod.mk a) measurable_prodMk_left
 
 omit [MeasurableSpace T] in
 /-- An interface **has future kernels** if it has a Markov future kernel at every time. -/
@@ -142,7 +142,7 @@ theorem hasFutureKernels_of_countable [Countable T] [StandardBorelSpace O] [None
     I.HasFutureKernels := by
   intro d
   let κ : Kernel (T → A) ((Set.Iic d → O) × (Set.Ioi d → O)) :=
-    I.K.1.map (splitIicIoi d)
+    I.toKernel.map (splitIicIoi d)
   have : IsMarkovKernel κ := IsMarkovKernel.map _ (MeasurableEquiv.measurable _)
   refine ⟨κ.condKernel, inferInstance, fun a ↦ ?_⟩
   have hdis := congrArg (fun k ↦ k a) (κ.disintegrate κ.condKernel)
@@ -156,21 +156,21 @@ theorem hasFutureKernels_of_countable [Countable T] [StandardBorelSpace O] [None
 /-- The kernel of the history transducer: draw the observations from the interface, and record
 the history in the state. -/
 def histKernel : Kernel ((Hist T A O) × (T → A)) (T → (Hist T A O) × O) :=
-  (Kernel.id ×ₖ I.K.1.comap Prod.snd measurable_snd).map
+  (Kernel.id ×ₖ I.toKernel.comap Prod.snd measurable_snd).map
     (fun p ↦ histPath p.1.1 p.1.2 p.2)
 
 instance : IsMarkovKernel I.histKernel :=
   IsMarkovKernel.map _ measurable_histPath
 
 lemma histKernel_apply (s : Hist T A O) (a : T → A) :
-    I.histKernel (s, a) = (I.K.1 a).map (histPath s a) := by
+    I.histKernel (s, a) = (I a).map (histPath s a) := by
   rw [histKernel, map_id_prod_apply _ measurable_histPath, comap_apply]
 
 /-- The past of the history kernel up to time `d`, given the initial state and the actions up to
 time `d`. -/
 def pastKernel (d : T) :
     Kernel ((Hist T A O) × (Set.Iic d → A)) (Set.Iic d → (Hist T A O) × O) :=
-  (Kernel.id ×ₖ (I.K.1.map (restrictIic d)).comap
+  (Kernel.id ×ₖ (I.toKernel.map (restrictIic d)).comap
       (fun p : (Hist T A O) × (Set.Iic d → A) ↦
         (splitIicIoi d).symm (p.2, restrictIoi d p.1.2.1)) (by fun_prop)).map
     (fun q ↦ pastHist d q.1.1 ((splitIicIoi d).symm (q.1.2, restrictIoi d q.1.1.2.1)) q.2)
@@ -184,13 +184,13 @@ lemma measurable_pastKernel_fun (d : T) :
     (by fun_prop)
 
 instance (d : T) : IsMarkovKernel (I.pastKernel d) :=
-  have : IsMarkovKernel (I.K.1.map (restrictIic d)) :=
+  have : IsMarkovKernel (I.toKernel.map (restrictIic d)) :=
     IsMarkovKernel.map _ (measurable_restrictIic d)
   IsMarkovKernel.map _ (measurable_pastKernel_fun d)
 
 lemma pastKernel_apply (d : T) (s : Hist T A O) (a : T → A) :
     I.pastKernel d (s, restrictIic d a) =
-      ((I.K.1 a).map (restrictIic d)).map (pastHist d s a) := by
+      ((I a).map (restrictIic d)).map (pastHist d s a) := by
   rw [pastKernel, map_id_prod_apply _ (measurable_pastKernel_fun d), comap_apply,
     Kernel.map_apply _ (measurable_restrictIic d), I.anticipationFree d _ a (by simp)]
   congr 1
@@ -269,10 +269,10 @@ def toTransducer (hI : I.HasFutureKernels) : Transducer T A O where
   causalMarkov := I.isCausalMarkov_histKernel hI
 
 /-- From every initial state, the history transducer has the kernel of the interface. -/
-theorem interface_K_toTransducer (hI : I.HasFutureKernels) (s : Hist T A O) :
-    ((I.toTransducer hI).interface s).K.1 = I.K.1 := by
+theorem coe_interface_toTransducer (hI : I.HasFutureKernels) (s : Hist T A O) :
+    ↑((I.toTransducer hI).interface s) = (I : Kernel (T → A) (T → O)) := by
   ext1 a
-  erw [Transducer.interface_K_apply (t := I.toTransducer hI) (s := s)]
+  erw [Transducer.interface_apply (t := I.toTransducer hI) (s := s)]
   change (I.histKernel (s, a)).map (fun (y : T → (Hist T A O) × O) n ↦ (y n).2) = _
   rw [histKernel_apply, Measure.map_map (by fun_prop) (measurable_histPath' s a)]
   exact Measure.map_id
@@ -280,7 +280,7 @@ theorem interface_K_toTransducer (hI : I.HasFutureKernels) (s : Hist T A O) :
 /-- **From every initial state, the history transducer has the interface `I`.** -/
 theorem interface_toTransducer (hI : I.HasFutureKernels) (s : Hist T A O) :
     (I.toTransducer hI).interface s = I :=
-  Interface.ext (Subtype.ext (I.interface_K_toTransducer hI s))
+  Interface.ext (I.coe_interface_toTransducer hI s)
 
 /-- **Every interface over a countable time, with standard Borel observations, is the interface
 of a transducer** started in some state. -/

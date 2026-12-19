@@ -38,7 +38,7 @@ Files directly under `Transducers/` work over a general linearly ordered time `T
 | File | Contents |
 | --- | --- |
 | `Hom.lean` | Homomorphisms of transducers (`Transducer.Hom`, [1] Definition 2), reductions (`Transducer.IsReduction`), the reduction preorder on transducers and its antisymmetrization `Transducer.Equiv`. |
-| `HomInterface.lean` | Homomorphisms transport interfaces (`Transducer.Hom.interface_K_comap`); reductions preserve interfaces (`Transducer.IsReduction.interface_eq`, [1] Observation 1). |
+| `HomInterface.lean` | Homomorphisms transport interfaces (`Transducer.Hom.interface_comap`); reductions preserve interfaces (`Transducer.IsReduction.interface_eq`, [1] Observation 1). |
 
 ### From interfaces to transducers
 

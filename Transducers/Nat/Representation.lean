@@ -107,10 +107,10 @@ variable [StandardBorelSpace O] [Nonempty O] (I : Interface ℕ A O)
 
 /-- **The step interface of an interface over `ℕ`.** -/
 def toStepInterface : StepInterface A O :=
-  I.K.1.toStepInterface
+  I.toKernel.toStepInterface
 
 /-- **Every interface over `ℕ` is given step by step.** -/
 theorem toInterface_toStepInterface : I.toStepInterface.toInterface = I :=
-  Interface.ext (Subtype.ext (I.K.1.obsKernel_toStepInterface I.anticipationFree))
+  Interface.ext (I.toKernel.obsKernel_toStepInterface I.anticipationFree)
 
 end Interface

@@ -16,7 +16,8 @@ given the history so far: see `StepInterface`.
 
 ## Main results
 
-* `Interface`: interfaces.
+* `Interface`: interfaces. An interface `I` is used as its kernel `↑I`, and `I a` is the law of
+  the observations given the actions `a`.
 * `Transducer.interface`: the interface of a transducer started in a state.
 -/
 
@@ -30,15 +31,37 @@ variable {T A O : Type} [LinearOrder T] [MeasurableSpace A] [MeasurableSpace O]
 @[ext]
 structure Interface (T A O : Type) [LinearOrder T] [MeasurableSpace A] [MeasurableSpace O] where
   /-- The law of the observations given the actions. -/
-  K : MarkovKernel (T → A) (T → O)
+  toKernel : Kernel (T → A) (T → O)
+  /-- It is a Markov kernel. -/
+  [isMarkovKernel : IsMarkovKernel toKernel]
   /-- The observations up to time `d` only depend on the actions up to time `d`. -/
-  anticipationFree : K.1.AnticipationFree
+  anticipationFree : toKernel.AnticipationFree
+
+namespace Interface
+
+attribute [coe] toKernel
+attribute [instance] isMarkovKernel
+
+instance : Coe (Interface T A O) (Kernel (T → A) (T → O)) :=
+  ⟨toKernel⟩
+
+instance : CoeFun (Interface T A O) fun _ ↦ (T → A) → Measure (T → O) :=
+  ⟨fun I ↦ I.toKernel⟩
+
+lemma coe_injective : Function.Injective (toKernel : Interface T A O → Kernel (T → A) (T → O)) :=
+  fun _ _ h ↦ Interface.ext h
+
+/-- Two interfaces are equal if they give the same law for every action path. -/
+lemma ext_apply {I J : Interface T A O} (h : ∀ a, I a = J a) : I = J :=
+  Interface.ext (Kernel.ext h)
+
+end Interface
 
 /-- **The interface of a transducer** started in the state `s` (the paper's `I_{T,s}`): run the
 transducer from `s`, and forget the states. -/
 def Transducer.interface (t : Transducer T A O) (s : t.S) : Interface T A O where
-  K := ⟨(t.K.1.comap (Prod.mk s) measurable_prodMk_left).map fun y d ↦ (y d).2,
-    IsMarkovKernel.map _ (by fun_prop)⟩
+  toKernel := (t.K.1.comap (Prod.mk s) measurable_prodMk_left).map fun y d ↦ (y d).2
+  isMarkovKernel := IsMarkovKernel.map _ (by fun_prop)
   anticipationFree d a b hab := by
     have hpast : ∀ x : T → A,
         (((t.K.1.comap (Prod.mk s) measurable_prodMk_left).map fun y d ↦ (y d).2) x).map
@@ -51,6 +74,6 @@ def Transducer.interface (t : Transducer T A O) (s : t.S) : Interface T A O wher
         rfl
     rw [hpast, hpast, t.K_map_restrictIic d s a b hab]
 
-lemma Transducer.interface_K_apply (t : Transducer T A O) (s : t.S) (a : T → A) :
-    (t.interface s).K.1 a = (t.K.1 (s, a)).map fun y d ↦ (y d).2 := by
+lemma Transducer.interface_apply (t : Transducer T A O) (s : t.S) (a : T → A) :
+    t.interface s a = (t.K.1 (s, a)).map fun y d ↦ (y d).2 := by
   rw [Transducer.interface, Kernel.map_apply _ (by fun_prop), comap_apply]

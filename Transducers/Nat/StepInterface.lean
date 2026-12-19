@@ -278,10 +278,10 @@ theorem anticipationFree_obsKernel : I.obsKernel.AnticipationFree :=
 
 /-- **The interface given by a step interface.** -/
 def toInterface : Interface ℕ A O :=
-  ⟨⟨I.obsKernel, inferInstance⟩, I.anticipationFree_obsKernel⟩
+  ⟨I.obsKernel, I.anticipationFree_obsKernel⟩
 
 @[simp]
-lemma toInterface_K : I.toInterface.K.1 = I.obsKernel :=
+lemma coe_toInterface : ↑I.toInterface = I.obsKernel :=
   rfl
 
 end StepInterface
