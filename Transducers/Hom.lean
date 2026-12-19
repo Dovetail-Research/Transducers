@@ -29,8 +29,8 @@ structure Transducer.Hom where
   hf : Measurable f := by fun_prop
   g : A → A'
   hg : Measurable g := by fun_prop
-  compat : t'.K.1.comap (fun x ↦ (φ x.1, fun d ↦ g (x.2 d))) (by fun_prop) =
-    t.K.1.map (fun y d ↦ Prod.map φ f (y d))
+  compat : t'.toKernel.comap (fun x ↦ (φ x.1, fun d ↦ g (x.2 d))) (by fun_prop) =
+    t.toKernel.map (fun y d ↦ Prod.map φ f (y d))
 
 namespace Transducer.Hom
 
@@ -48,7 +48,7 @@ lemma measurable_g (h : t.Hom t') : Measurable h.g := h.hg
 
 /-- The compatibility condition, applied to an initial state and an action path. -/
 lemma compat_apply (h : t.Hom t') (s : t.S) (a : T → A) :
-    t'.K.1 (h.φ s, fun d ↦ h.g (a d)) = (t.K.1 (s, a)).map (fun y d ↦ Prod.map h.φ h.f (y d)) := by
+    t' (h.φ s, fun d ↦ h.g (a d)) = (t (s, a)).map (fun y d ↦ Prod.map h.φ h.f (y d)) := by
   have := congrArg (fun k ↦ k (s, a)) h.compat
   rwa [comap_apply, map_apply _ (by fun_prop)] at this
 
@@ -59,7 +59,7 @@ protected def id : t.Hom t where
   f := _root_.id
   g := _root_.id
   compat := by
-    change t.K.1.comap _root_.id measurable_id = t.K.1.map _root_.id
+    change t.toKernel.comap _root_.id measurable_id = t.toKernel.map _root_.id
     rw [comap_id, map_id]
 
 /-- The composition of two homomorphisms. -/
@@ -68,13 +68,13 @@ def comp (h' : t'.Hom t'') (h : t.Hom t') : t.Hom t'' where
   f := h'.f ∘ h.f
   g := h'.g ∘ h.g
   compat := by
-    calc t''.K.1.comap (fun x ↦ ((h'.φ ∘ h.φ) x.1, fun d ↦ (h'.g ∘ h.g) (x.2 d))) _
-        = (t''.K.1.comap (fun x ↦ (h'.φ x.1, fun d ↦ h'.g (x.2 d))) (by fun_prop)).comap
+    calc t''.toKernel.comap (fun x ↦ ((h'.φ ∘ h.φ) x.1, fun d ↦ (h'.g ∘ h.g) (x.2 d))) _
+        = (t''.toKernel.comap (fun x ↦ (h'.φ x.1, fun d ↦ h'.g (x.2 d))) (by fun_prop)).comap
             (fun x ↦ (h.φ x.1, fun d ↦ h.g (x.2 d))) (by fun_prop) := rfl
-      _ = (t'.K.1.comap (fun x ↦ (h.φ x.1, fun d ↦ h.g (x.2 d))) (by fun_prop)).map
+      _ = (t'.toKernel.comap (fun x ↦ (h.φ x.1, fun d ↦ h.g (x.2 d))) (by fun_prop)).map
             (fun y d ↦ Prod.map h'.φ h'.f (y d)) := by
         rw [h'.compat, comap_map_comm _ _ (by fun_prop)]
-      _ = t.K.1.map (fun y d ↦ Prod.map (h'.φ ∘ h.φ) (h'.f ∘ h.f) (y d)) := by
+      _ = t.toKernel.map (fun y d ↦ Prod.map (h'.φ ∘ h.φ) (h'.f ∘ h.f) (y d)) := by
         rw [h.compat, ← map_comp_right _ (by fun_prop) (by fun_prop)]
         rfl
 
@@ -123,8 +123,8 @@ lemma Transducer.IsReduction.reduction_spec (h : t.IsReduction t') : h.reduction
 
 /-- Restate the compatability condition for reductions -/
 lemma Transducer.IsReduction.compat (h : t.IsReduction t') :
-    t'.K.1.comap (fun x ↦ (h.reduction.φ x.1, x.2)) (by fun_prop) =
-      t.K.1.map (fun y d ↦ Prod.map h.reduction.φ id (y d)) := by
+    t'.toKernel.comap (fun x ↦ (h.reduction.φ x.1, x.2)) (by fun_prop) =
+      t.toKernel.map (fun y d ↦ Prod.map h.reduction.φ id (y d)) := by
   simpa only [h.reduction_spec.2.1, h.reduction_spec.2.2, id_eq] using h.reduction.compat
 
 end Reduction

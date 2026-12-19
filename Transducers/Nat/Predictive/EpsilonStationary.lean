@@ -48,8 +48,8 @@ restarted from the state at `n`, is stationary once moved to the positive times 
 -/
 theorem Transducer.isStationary_reindexIso_of_restart (t : Transducer ℕ A O)
     (ht : ∀ (n : ℕ) (s : t.S) (a : ℕ → A),
-      (t.K.1 (s, a)).map (splitIicIoi n) = (t.K.1 (s, a)).map (restrictIic n) ⊗ₘ
-        ((t.K.1.comap (fun p ↦ (p.1, unshiftIoi n p.2)) (by fun_prop)).map (reindexIoi n)).comap
+      (t (s, a)).map (splitIicIoi n) = (t (s, a)).map (restrictIic n) ⊗ₘ
+        ((t.toKernel.comap (fun p ↦ (p.1, unshiftIoi n p.2)) (by fun_prop)).map (reindexIoi n)).comap
           (fun z ↦ ((z ⟨n, Set.mem_Iic.2 le_rfl⟩).1, restrictIoi n a)) (by fun_prop)) :
     (t.reindexIso Nat.succOrderIso).IsStationary := by
   set e := Nat.succOrderIso with he
@@ -59,7 +59,7 @@ theorem Transducer.isStationary_reindexIso_of_restart (t : Transducer ℕ A O)
   set n : ℕ := e.symm d with hn
   have hd : (d : ℕ) = n + 1 := (he2 d).symm
   set a' : ℕ → A := pullPath e a
-  have hK : ∀ z b, (t.reindexIso e).K.1 (z, b) = (t.K.1 (z, pullPath e b)).map (pullPath e.symm) :=
+  have hK : ∀ z b, (t.reindexIso e) (z, b) = (t (z, pullPath e b)).map (pullPath e.symm) :=
     fun z b ↦ t.reindex_K_apply e.to_galoisConnection e.symm.strictMono z b
   -- Reading the past of `d` off the past of `n`, and the future of `d` off the future of `n`.
   have hΦ : Set.MapsTo e.symm (Set.Iic d) (Set.Iic n) := fun _ hj ↦ e.symm.monotone hj
@@ -73,11 +73,11 @@ theorem Transducer.isStationary_reindexIso_of_restart (t : Transducer ℕ A O)
   let Ψ : (Set.Ioi n → t.S × O) → (Set.Ioi (0 : ℕ) → t.S × O) :=
     fun w k ↦ w ⟨e.symm ⟨d + k, hmem k⟩, hlt k⟩
   have hΨ : Measurable Ψ := Measurable.of_eval fun _ ↦ measurable_pi_apply _
-  set F := ((t.K.1.comap (fun p ↦ (p.1, unshiftIoi n p.2)) (by fun_prop)).map (reindexIoi n)).comap
+  set F := ((t.toKernel.comap (fun p ↦ (p.1, unshiftIoi n p.2)) (by fun_prop)).map (reindexIoi n)).comap
     (fun z : Set.Iic n → t.S × O ↦ ((z ⟨n, Set.mem_Iic.2 le_rfl⟩).1, restrictIoi n a'))
     (by fun_prop)
   -- After `n`, the restarted transducer is the reindexed one, restarted.
-  have hfut : ∀ x, (F x).map Ψ = (t.reindexIso e).K.1.comap
+  have hfut : ∀ x, (F x).map Ψ = (t.reindexIso e).toKernel.comap
       (fun z ↦ ((z ⟨d, Set.mem_Iic.2 le_rfl⟩).1, shiftAfter d a)) (by fun_prop) (hΦ.pull x) := by
     intro x
     have hc : unshiftIoi n (restrictIoi n a') = pullPath e (shiftAfter d a) := by
@@ -98,12 +98,12 @@ theorem Transducer.isStationary_reindexIso_of_restart (t : Transducer ℕ A O)
     rw [comap_apply, Kernel.map_apply _ (by fun_prop), comap_apply, comap_apply, hK, hc,
       Measure.map_map hΨ (by fun_prop), hP]
     rfl
-  calc ((t.reindexIso e).K.1 (s, a)).map (fun y ↦ (restrictIic d y, shiftAfter d y))
-      = ((t.K.1 (s, a')).map (splitIicIoi n)).map (fun p ↦ (hΦ.pull p.1, Ψ p.2)) := by
+  calc ((t.reindexIso e) (s, a)).map (fun y ↦ (restrictIic d y, shiftAfter d y))
+      = ((t (s, a')).map (splitIicIoi n)).map (fun p ↦ (hΦ.pull p.1, Ψ p.2)) := by
         rw [hK, Measure.map_map (by fun_prop) (by fun_prop),
           Measure.map_map (by fun_prop) (by fun_prop)]
         rfl
-    _ = ((t.K.1 (s, a')).map (restrictIic n)).map hΦ.pull ⊗ₘ (t.reindexIso e).K.1.comap
+    _ = ((t (s, a')).map (restrictIic n)).map hΦ.pull ⊗ₘ (t.reindexIso e).toKernel.comap
           (fun z ↦ ((z ⟨d, Set.mem_Iic.2 le_rfl⟩).1, shiftAfter d a)) (by fun_prop) := by
         rw [ht]
         exact Measure.map_compProd_eq _ F (by fun_prop) (g := fun _ w ↦ Ψ w)

@@ -39,7 +39,7 @@ variable {A O : Type} [MeasurableSpace A] [MeasurableSpace O]
 time `n`, almost surely the interface of the state at time `n` is the residual of the interface of
 `s` at the history up to time `n`. -/
 def Transducer.IsInterfacePredictive (t : Transducer ℕ A O) : Prop :=
-  ∀ (s : t.S) (n : ℕ) (a : ℕ → A), ∀ᵐ y ∂t.K.1 (s, a),
+  ∀ (s : t.S) (n : ℕ) (a : ℕ → A), ∀ᵐ y ∂t (s, a),
     ⇑(t.interface (y n).1) =
       (t.interface s).toKernel.condResid (FinHist.pref (n + 1) a fun m ↦ (y m).2)
 
@@ -57,7 +57,7 @@ lemma measurableSet_coe_interface_eq (t : Transducer ℕ A O) (J : Kernel (ℕ �
   -- Equality of the interfaces reduces to countably many finite-dimensional probabilities.
   have hset : {s | ↑(t.interface s) = J} =
       ⋂ (n : ℕ) (b : Fin (n + 1) → A) (w : Fin (n + 1) → O),
-      {s | t.K.1 (s, extendFin n b) ((fun y m ↦ (y m).2) ⁻¹' (restrictFin (n + 1) ⁻¹' {w})) =
+      {s | t (s, extendFin n b) ((fun y m ↦ (y m).2) ⁻¹' (restrictFin (n + 1) ⁻¹' {w})) =
         (J (extendFin n b)).map (restrictFin (n + 1)) {w}} := by
     ext s
     simp only [Set.mem_ofPred_eq, Set.mem_iInter]
@@ -93,7 +93,7 @@ theorem _root_.StepInterface.isInterfacePredictive_epsTransducer (I : StepInterf
   obtain ⟨h, hs⟩ : ∃ h, s.val = ⟦h⟧ := ⟨s.val.out, (Quotient.out_eq _).symm⟩
   have hsK : ↑(I.epsTransducer.interface s) = I.resid h := by
     rw [StepInterface.coe_interface_epsTransducer, hs]; rfl
-  have hK : I.epsTransducer.K.1 (s, a) = (I.residQ s.val a).map (s.path a) := rfl
+  have hK : I.epsTransducer (s, a) = (I.residQ s.val a).map (s.path a) := rfl
   -- The property only depends on the state at time `n` and the first `n + 1` observations.
   have hm : Measurable fun y : ℕ → I.EpsState × O ↦
       ((y n).1, restrictFin (n + 1) fun m ↦ (y m).2) :=
@@ -140,12 +140,12 @@ theorem IsInterfacePredictive.isReduction_epsTransducer {I : StepInterface A O}
     exact t.measurableSet_coe_interface_eq _ fun n x y hxy ↦ I.resid_map_restrictFin_congr h n hxy
   have hobs : Measurable fun y : ℕ → t.S × O ↦ fun m ↦ (y m).2 := by fun_prop
   -- Almost surely, the run of `t` is sent to the run of `E(I)`.
-  have hrun : ∀ s a, ∀ᵐ y ∂t.K.1 (s, a), ∀ n,
+  have hrun : ∀ s a, ∀ᵐ y ∂t (s, a), ∀ n,
       φ (y n).1 = (φ s).run a (fun m ↦ (y m).2) (n + 1) := by
     intro s a
     obtain ⟨h, hh⟩ : ∃ h, (φ s).val = ⟦h⟧ := ⟨(φ s).val.out, (Quotient.out_eq _).symm⟩
     have hs : ↑(t.interface s) = I.resid h := by rw [hφ, hh]; rfl
-    have hlaw : (t.K.1 (s, a)).map (fun y m ↦ (y m).2) = I.resid h a := by
+    have hlaw : (t (s, a)).map (fun y m ↦ (y m).2) = I.resid h a := by
       rw [← interface_apply, hs]
     have hpos := ae_of_ae_map hobs.aemeasurable (hlaw ▸ ae_all_iff.2 fun n ↦
       I.ae_extProb_pref_ne_zero h (n + 1) a)
@@ -198,7 +198,7 @@ theorem IsInterfacePredictive.isReduction_epsTransducer {I : StepInterface A O}
     · exact ⟨s', by rw [FinHist.append_eq_self]; exact hs'⟩
     -- Run `t` on the actions of `u`, and pick a run whose history is `u`.
     set a := glue b fun _ ↦ b 0
-    have hE : t.K.1 (s', a) ((fun y m ↦ (y m).2) ⁻¹' (restrictFin (m + 1) ⁻¹' {w})) ≠ 0 := by
+    have hE : t (s', a) ((fun y m ↦ (y m).2) ⁻¹' (restrictFin (m + 1) ⁻¹' {w})) ≠ 0 := by
       rw [← Measure.map_apply hobs (measurable_restrictFin _ (measurableSet_singleton w)),
         ← interface_apply, hs, ← Measure.map_apply (measurable_restrictFin _)
           (measurableSet_singleton w), I.resid_glue_map_restrictFin]

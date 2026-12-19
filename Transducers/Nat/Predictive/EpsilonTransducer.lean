@@ -295,7 +295,7 @@ theorem isCausalMarkov_epsKernel : I.epsKernel.IsCausalMarkov := fun d ↦
 /-- **The ε-transducer of an interface** (Definition 7). -/
 def epsTransducer : Transducer ℕ A O where
   S := I.EpsState
-  K := ⟨I.epsKernel, inferInstance⟩
+  toKernel := I.epsKernel
   causalMarkov := I.isCausalMarkov_epsKernel
 
 /-- From the class of a history, the ε-transducer has the residual as interface. -/

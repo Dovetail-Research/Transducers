@@ -56,15 +56,15 @@ future. -/
 def IsPredictive : Prop :=
   ∀ (s : t.S) (d : T), ∃ G : Kernel ((T → A) × (Set.Iic d → O)) (Set.Ioi d → O),
     IsMarkovKernel G ∧ ∀ a,
-      (t.K.1 (s, a)).map (fun y ↦ ((pastObs d y, (y d).1), futureObs d y)) =
-        (t.K.1 (s, a)).map (fun y ↦ (pastObs d y, (y d).1)) ⊗ₘ
+      (t (s, a)).map (fun y ↦ ((pastObs d y, (y d).1), futureObs d y)) =
+        (t (s, a)).map (fun y ↦ (pastObs d y, (y d).1)) ⊗ₘ
           G.comap (fun p : (Set.Iic d → O) × t.S ↦ (a, p.1)) (by fun_prop)
 
 /-- **Deterministic transducers.** The state at index `d` is a measurable function `σ d` of the
 initial state and the actions and observations up to `d`. -/
 def IsDeterministic : Prop :=
   ∃ σ : (d : T) → t.S × (Set.Iic d → A) × (Set.Iic d → O) → t.S, (∀ d, Measurable (σ d)) ∧
-    ∀ s a, t.K.1 (s, a) =
+    ∀ s a, t (s, a) =
       ((t.interface s) a).map (fun o d ↦ (σ d (s, restrictIic d a, restrictIic d o), o d))
 
 /-- **A deterministic transducer is predictive.** The future after `d` is generated from the
@@ -95,11 +95,11 @@ theorem IsDeterministic.isPredictive {t : Transducer T A O} (ht : t.IsDeterminis
     fun _ w e ↦ (w e).2
   have hg : Measurable fun q : (Set.Iic d → t.S × O) × (Set.Ioi d → t.S × O) ↦ g q.1 q.2 := by
     unfold g; fun_prop
-  let M := (t.K.1 (s, a)).map (fun y ↦ (pastObs d y, (y d).1))
+  let M := (t (s, a)).map (fun y ↦ (pastObs d y, (y d).1))
   let ηa : Kernel ((Set.Iic d → O) × t.S) (Set.Ioi d → O) :=
     η.comap (fun p ↦ (p.2, restrictIoi d a)) (by fun_prop)
-  have hL : (t.K.1 (s, a)).map (fun y ↦ ((pastObs d y, (y d).1), futureObs d y)) = M ⊗ₘ ηa := by
-    have h1 : (t.K.1 (s, a)).map (fun y ↦ ((pastObs d y, (y d).1), futureObs d y)) =
+  have hL : (t (s, a)).map (fun y ↦ ((pastObs d y, (y d).1), futureObs d y)) = M ⊗ₘ ηa := by
+    have h1 : (t (s, a)).map (fun y ↦ ((pastObs d y, (y d).1), futureObs d y)) =
         (past (s, restrictIic d a) ⊗ₘ future.comap
           (fun z ↦ ((z ⟨d, Set.mem_Iic.2 le_rfl⟩).1, restrictIoi d a)) (by fun_prop)).map
           (fun q ↦ (f q.1, g q.1 q.2)) := by
@@ -107,7 +107,7 @@ theorem IsDeterministic.isPredictive {t : Transducer T A O} (ht : t.IsDeterminis
           (f q.1, g q.1 q.2) := (hf.comp measurable_fst).prodMk hg
       rw [← hsplit, Measure.map_map hfg (MeasurableEquiv.measurable _)]
       rfl
-    have h2 : (t.K.1 (s, a)).map (fun y ↦ ((pastObs d y, (y d).1), futureObs d y)) =
+    have h2 : (t (s, a)).map (fun y ↦ ((pastObs d y, (y d).1), futureObs d y)) =
         (past (s, restrictIic d a)).map f ⊗ₘ ηa := by
       rw [h1]
       refine Measure.map_compProd_eq _ _ hf hg ηa fun p ↦ ?_

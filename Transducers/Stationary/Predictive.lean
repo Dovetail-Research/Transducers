@@ -106,9 +106,9 @@ variable {t : Transducer (Set.Ioi (0 : T)) A O}
 jointly with the observable past and the state at `d`. -/
 theorem IsStationary.map_pastObs (ht : t.IsStationary) (d : Set.Ioi (0 : T)) (s : t.S)
     (a : Set.Ioi (0 : T) → A) :
-    (t.K.1 (s, a)).map (fun y ↦ ((pastObs d y, (y d).1), shiftAfter d fun e ↦ (y e).2)) =
-      (t.K.1 (s, a)).map (fun y ↦ (pastObs d y, (y d).1)) ⊗ₘ
-        (t.K.1.comap (fun p : (Set.Iic d → O) × t.S ↦ (p.2, shiftAfter d a))
+    (t (s, a)).map (fun y ↦ ((pastObs d y, (y d).1), shiftAfter d fun e ↦ (y e).2)) =
+      (t (s, a)).map (fun y ↦ (pastObs d y, (y d).1)) ⊗ₘ
+        (t.toKernel.comap (fun p : (Set.Iic d → O) × t.S ↦ (p.2, shiftAfter d a))
           (by fun_prop)).map (fun w e ↦ (w e).2) := by
   let f : (Set.Iic d → t.S × O) → (Set.Iic d → O) × t.S :=
     fun z ↦ (fun e ↦ (z e).2, (z ⟨d, Set.mem_Iic.2 le_rfl⟩).1)
@@ -117,7 +117,7 @@ theorem IsStationary.map_pastObs (ht : t.IsStationary) (d : Set.Ioi (0 : T)) (s 
   have h := congrArg (Measure.map fun q ↦ (f q.1, q.2)) (ht.map_obs d s a)
   rw [Measure.map_map (by fun_prop) (by fun_prop),
     Measure.map_compProd_eq _ _ hf (g := fun _ w ↦ w) measurable_snd
-      ((t.K.1.comap (fun p : (Set.Iic d → O) × t.S ↦ (p.2, shiftAfter d a))
+      ((t.toKernel.comap (fun p : (Set.Iic d → O) × t.S ↦ (p.2, shiftAfter d a))
         (by fun_prop)).map (fun w e ↦ (w e).2)) fun z ↦ by
       rw [Measure.map_id', Kernel.map_apply _ hobs, Kernel.map_apply _ hobs, comap_apply,
         comap_apply],
@@ -131,7 +131,7 @@ the actions and of the observations up to `d`. -/
 def IsStatePredictive : Prop :=
   ∀ (s : t.S) (d : Set.Ioi (0 : T)),
     ∃ G : Kernel ((Set.Ioi (0 : T) → A) × (Set.Iic d → O)) (Set.Ioi (0 : T) → O),
-      IsMarkovKernel G ∧ ∀ a, ∀ᵐ y ∂t.K.1 (s, a),
+      IsMarkovKernel G ∧ ∀ a, ∀ᵐ y ∂t (s, a),
         (t.interface (y d).1) (shiftAfter d a) = G (a, pastObs d y)
 
 /-- **A state-predictive stationary transducer is predictive**: the future after `d` is drawn from
@@ -143,11 +143,11 @@ theorem IsStationary.isPredictive_of_isStatePredictive [ExistsAddOfLE T] (ht : t
   refine ⟨G.map (unshiftAfter d), IsMarkovKernel.map _ (by fun_prop), fun a ↦ ?_⟩
   have hπ : Measurable fun y : Set.Ioi (0 : T) → t.S × O ↦ (pastObs d y, (y d).1) := by fun_prop
   have hobs : Measurable fun w : Set.Ioi (0 : T) → t.S × O ↦ fun e ↦ (w e).2 := by fun_prop
-  let κ := (t.K.1.comap (fun p : (Set.Iic d → O) × t.S ↦ (p.2, shiftAfter d a))
+  let κ := (t.toKernel.comap (fun p : (Set.Iic d → O) × t.S ↦ (p.2, shiftAfter d a))
     (by fun_prop)).map (fun w e ↦ (w e).2)
   -- Read the future after `d` off its restart.
-  have hL : (t.K.1 (s, a)).map (fun y ↦ ((pastObs d y, (y d).1), futureObs d y)) =
-      ((t.K.1 (s, a)).map (fun y ↦ ((pastObs d y, (y d).1), shiftAfter d fun e ↦ (y e).2))).map
+  have hL : (t (s, a)).map (fun y ↦ ((pastObs d y, (y d).1), futureObs d y)) =
+      ((t (s, a)).map (fun y ↦ ((pastObs d y, (y d).1), shiftAfter d fun e ↦ (y e).2))).map
         (fun q ↦ (q.1, unshiftAfter d q.2)) := by
     rw [Measure.map_map (by fun_prop) (by fun_prop)]
     congr 1
@@ -174,10 +174,10 @@ theorem IsStationary.isStatePredictive_of_isPredictive
   have h := congrArg (Measure.map fun q ↦ (q.1, shiftIoi d q.2)) (hGa a)
   rw [Measure.map_map (by fun_prop) (by fun_prop),
     Measure.compProd_map_snd _ _ (measurable_shiftIoi d)] at h
-  have h' : (t.K.1 (s, a)).map (fun y ↦ (pastObs d y, (y d).1)) ⊗ₘ
-      (t.K.1.comap (fun p : (Set.Iic d → O) × t.S ↦ (p.2, shiftAfter d a))
+  have h' : (t (s, a)).map (fun y ↦ (pastObs d y, (y d).1)) ⊗ₘ
+      (t.toKernel.comap (fun p : (Set.Iic d → O) × t.S ↦ (p.2, shiftAfter d a))
         (by fun_prop)).map (fun w e ↦ (w e).2) =
-      (t.K.1 (s, a)).map (fun y ↦ (pastObs d y, (y d).1)) ⊗ₘ
+      (t (s, a)).map (fun y ↦ (pastObs d y, (y d).1)) ⊗ₘ
         (G.comap (fun p : (Set.Iic d → O) × t.S ↦ (a, p.1)) (by fun_prop)).map (shiftIoi d) := by
     rw [← ht.map_pastObs d s a, ← h]
     rfl

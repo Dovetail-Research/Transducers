@@ -31,9 +31,9 @@ variable [LinearOrder T] (t : Transducer T A O)
 /-- The outputs of a transducer at indices `≤ d` only depend on the initial state and on the
 actions at indices `≤ d`. -/
 lemma K_map_restrictIic (d : T) (s : t.S) (a b : T → A) (hab : restrictIic d a = restrictIic d b) :
-    (t.K.1 (s, a)).map (restrictIic d) = (t.K.1 (s, b)).map (restrictIic d) := by
+    (t (s, a)).map (restrictIic d) = (t (s, b)).map (restrictIic d) := by
   obtain ⟨past, future, _, _, h⟩ := t.causalMarkov d
-  have key : ∀ x, (t.K.1 (s, x)).map (restrictIic d) = past (s, restrictIic d x) := fun x ↦ by
+  have key : ∀ x, (t (s, x)).map (restrictIic d) = past (s, restrictIic d x) := fun x ↦ by
     have hx := congrArg (Measure.map Prod.fst) (h s x)
     rwa [Measure.map_map measurable_fst (by fun_prop), ← Measure.fst, Measure.fst_compProd] at hx
   rw [key, key, hab]

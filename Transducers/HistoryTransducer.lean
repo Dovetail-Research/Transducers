@@ -265,7 +265,7 @@ theorem isCausalMarkov_histKernel (hI : I.HasFutureKernels) : I.histKernel.IsCau
 history of actions and observations up to time `d`. -/
 def toTransducer (hI : I.HasFutureKernels) : Transducer T A O where
   S := Hist T A O
-  K := ⟨I.histKernel, inferInstance⟩
+  toKernel := I.histKernel
   causalMarkov := I.isCausalMarkov_histKernel hI
 
 /-- From every initial state, the history transducer has the kernel of the interface. -/

@@ -60,13 +60,13 @@ end Interface
 /-- **The interface of a transducer** started in the state `s` (the paper's `I_{T,s}`): run the
 transducer from `s`, and forget the states. -/
 def Transducer.interface (t : Transducer T A O) (s : t.S) : Interface T A O where
-  toKernel := (t.K.1.comap (Prod.mk s) measurable_prodMk_left).map fun y d ↦ (y d).2
+  toKernel := (t.toKernel.comap (Prod.mk s) measurable_prodMk_left).map fun y d ↦ (y d).2
   isMarkovKernel := IsMarkovKernel.map _ (by fun_prop)
   anticipationFree d a b hab := by
     have hpast : ∀ x : T → A,
-        (((t.K.1.comap (Prod.mk s) measurable_prodMk_left).map fun y d ↦ (y d).2) x).map
+        (((t.toKernel.comap (Prod.mk s) measurable_prodMk_left).map fun y d ↦ (y d).2) x).map
           (restrictIic d) =
-        ((t.K.1 (s, x)).map (restrictIic d)).map fun (v : Set.Iic d → t.S × O) e ↦ (v e).2 :=
+        ((t (s, x)).map (restrictIic d)).map fun (v : Set.Iic d → t.S × O) e ↦ (v e).2 :=
       fun x ↦ by
         rw [Kernel.map_apply _ (by fun_prop), comap_apply,
           Measure.map_map (measurable_restrictIic d) (by fun_prop),
@@ -75,5 +75,5 @@ def Transducer.interface (t : Transducer T A O) (s : t.S) : Interface T A O wher
     rw [hpast, hpast, t.K_map_restrictIic d s a b hab]
 
 lemma Transducer.interface_apply (t : Transducer T A O) (s : t.S) (a : T → A) :
-    t.interface s a = (t.K.1 (s, a)).map fun y d ↦ (y d).2 := by
+    t.interface s a = (t (s, a)).map fun y d ↦ (y d).2 := by
   rw [Transducer.interface, Kernel.map_apply _ (by fun_prop), comap_apply]

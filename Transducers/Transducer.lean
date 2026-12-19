@@ -20,11 +20,31 @@ structure Transducer (T A O : Type) [LinearOrder T] [MeasurableSpace A] [Measura
   -- S: The state space of the Transducer
   {S : Type}
   [hS : MeasurableSpace S]
-  -- K: The kernel taking an initial state and a path of actions to a path of states and
+  -- toKernel: The kernel taking an initial state and a path of actions to a path of states and
   -- observations. Each output carries the state reached at that index.
-  K : MarkovKernel (S × (T → A)) (T → S × O)
+  toKernel : Kernel (S × (T → A)) (T → S × O)
+  -- It is a Markov kernel.
+  [isMarkovKernel : IsMarkovKernel toKernel]
   -- The outputs only depend on the current state and on present and past actions.
-  causalMarkov : K.1.IsCausalMarkov
+  causalMarkov : toKernel.IsCausalMarkov
 
--- Let typeclass search find the measurable space on the state space `t.S` of a Transducer.
-attribute [instance] Transducer.hS
+namespace Transducer
+
+variable {T A O : Type} [LinearOrder T] [MeasurableSpace A] [MeasurableSpace O]
+
+-- Let typeclass search find the measurable space on the state space `t.S` of a Transducer, and
+-- the Markov property of its kernel.
+attribute [instance] hS isMarkovKernel
+
+-- A transducer is used as its kernel: `↑t`, and `t (s, a)` is the law of the run from the
+-- state `s` on the actions `a`.
+attribute [coe] toKernel
+
+instance (t : Transducer T A O) :
+    CoeDep (Transducer T A O) t (Kernel (t.S × (T → A)) (T → t.S × O)) :=
+  ⟨t.toKernel⟩
+
+instance : CoeFun (Transducer T A O) fun t ↦ t.S × (T → A) → Measure (T → t.S × O) :=
+  ⟨fun t ↦ t.toKernel⟩
+
+end Transducer

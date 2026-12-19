@@ -61,14 +61,14 @@ variable (t : Transducer T A O) (f : T → T') (g : T' → T)
 /-- The kernel of the reindexed transducer: run `t` on the actions read at `f`, and read the
 outputs at `g`. -/
 def reindexKernel : Kernel (t.S × (T' → A)) (T' → t.S × O) :=
-  (t.K.1.comap (fun p ↦ (p.1, pullPath f p.2)) (by fun_prop)).map (pullPath g)
+  (t.toKernel.comap (fun p ↦ (p.1, pullPath f p.2)) (by fun_prop)).map (pullPath g)
 
 instance : IsMarkovKernel (t.reindexKernel f g) :=
   IsMarkovKernel.map _ (by fun_prop)
 
 omit [LinearOrder T'] in
 lemma reindexKernel_apply (s : t.S) (a : T' → A) :
-    t.reindexKernel f g (s, a) = (t.K.1 (s, pullPath f a)).map (pullPath g) := by
+    t.reindexKernel f g (s, a) = (t (s, pullPath f a)).map (pullPath g) := by
   rw [reindexKernel, Kernel.map_apply _ (by fun_prop), comap_apply]
 
 variable {f g}
@@ -89,7 +89,7 @@ lemma isCausalMarkov_reindexKernel (hfg : GaloisConnection f g) (hg : StrictMono
   have hpush : Measurable fun p : (Set.Iic (g d') → t.S × O) × (Set.Ioi (g d') → t.S × O) ↦
       (hIicO.pull p.1, hIoiO.pull p.2) := by fun_prop
   calc (t.reindexKernel f g (s, a)).map (splitIicIoi d')
-      = ((t.K.1 (s, pullPath f a)).map (splitIicIoi (g d'))).map
+      = ((t (s, pullPath f a)).map (splitIicIoi (g d'))).map
           (fun p ↦ (hIicO.pull p.1, hIoiO.pull p.2)) := by
         rw [reindexKernel_apply, Measure.map_map (by fun_prop) (by fun_prop),
           Measure.map_map hpush (by fun_prop)]
@@ -112,13 +112,13 @@ connection, with `g` strictly monotone: the same states, run on the actions read
 outputs read at `g`. -/
 abbrev reindex (hfg : GaloisConnection f g) (hg : StrictMono g) : Transducer T' A O where
   S := t.S
-  K := ⟨t.reindexKernel f g, inferInstance⟩
+  toKernel := t.reindexKernel f g
   causalMarkov := t.isCausalMarkov_reindexKernel hfg hg
 
 variable (hfg : GaloisConnection f g) (hg : StrictMono g)
 
 lemma reindex_K_apply (s : t.S) (a : T' → A) :
-    (t.reindex hfg hg).K.1 (s, a) = (t.K.1 (s, pullPath f a)).map (pullPath g) :=
+    (t.reindex hfg hg) (s, a) = (t (s, pullPath f a)).map (pullPath g) :=
   t.reindexKernel_apply f g s a
 
 /-- **Reindexing a transducer along an order isomorphism** `e : T ≃o T'`: run on the actions read
