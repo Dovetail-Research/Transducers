@@ -6,6 +6,7 @@ import Transducers.HistoryTransducer
 import Transducers.Predictive.Basic
 import Transducers.Nat.HistoryTransducer
 import Transducers.Nat.Predictive.EpsilonMinimal
+import Transducers.Nat.Predictive.EpsilonMinimalStationary
 import Transducers.Nat.Predictive.EpsilonStationary
 import Transducers.Stationary.Basic
 import Transducers.Stationary.Predictive
