@@ -179,7 +179,7 @@ lemma MeasureTheory.Measure.map_compProd_eq {α β γ δ : Type} [MeasurableSpac
   at indices `> d`.
 
 In discrete time this says that each output only depends on the current state and action (see
-the paper's Definition 1); the formulation makes equal sense in continuous time. -/
+[1] Definition 1); the formulation makes equal sense in continuous time. -/
 def ProbabilityTheory.Kernel.IsCausalMarkov {T A O S : Type} [LinearOrder T] [MeasurableSpace A]
     [MeasurableSpace O] [MeasurableSpace S] (κ : Kernel (S × (T → A)) (T → S × O)) : Prop :=
   ∀ d : T, ∃ (past : Kernel (S × (Set.Iic d → A)) (Set.Iic d → S × O))

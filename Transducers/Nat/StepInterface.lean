@@ -4,7 +4,7 @@ import Transducers.Interface
 /-!
 # Interfaces given step by step
 
-In discrete time, an interface is usually described step by step (the paper's definition): a
+In discrete time, an interface is usually described step by step (as in [1]): a
 *step interface* gives, at every time `n : ℕ`, the law of the observation at time `n` given the
 actions at times `0, …, n` and the observations at times `0, …, n - 1`.
 

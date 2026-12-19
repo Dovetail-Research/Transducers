@@ -13,7 +13,7 @@ So the future after `d` has the same shape as a whole run, and stationarity comp
 directly. Over all of `T` this would not work: the state at an index is the state *after* that
 index, so restarting from the state at `d` would replay the step at `d`.
 
-For `T = ℕ`, the positive times are `1, 2, …`, and stationarity is the paper's assumption that
+For `T = ℕ`, the positive times are `1, 2, …`, and stationarity is the assumption of [1] that
 the transition kernel does not depend on the time step.
 
 ## Main results

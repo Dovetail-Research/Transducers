@@ -8,8 +8,8 @@ An interface over `ℕ` comes from a step interface: its kernel at time `n` is a
 `0, …, n` and the observations at times `0, …, n - 1`. For it to exist, the observations must live
 in a standard Borel space.
 
-In particular, the interface of every transducer over `ℕ` started in any state (the `I_{T,s}` of
-the paper) is given step by step.
+In particular, the interface of every transducer over `ℕ` started in any state ([1]
+`I_{T,s}`) is given step by step.
 
 ## Main results
 

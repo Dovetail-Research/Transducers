@@ -1,4 +1,4 @@
-import Transducers.Hom
+import Transducers.Hom.Basic
 import Transducers.Interface
 
 /-!
@@ -7,7 +7,7 @@ import Transducers.Interface
 * `Transducer.Hom.interface_comap`: a homomorphism `t → t'` carries the interface of `t` from `s`
   to that of `t'` from `φ s`, translating actions along `g` and observations along `f`.
 * `Transducer.IsReduction.interface_eq`: a reduction preserves the interface from every initial
-  state (Observation 1 of the paper).
+  state ([1] Observation 1).
 -/
 
 open MeasureTheory ProbabilityTheory Kernel
@@ -27,7 +27,7 @@ theorem Transducer.Hom.interface_comap {t : Transducer T A O} {t' : Transducer T
     Measure.map_map (by fun_prop) (by fun_prop)]
   rfl
 
-/-- **Observation 1.** If `t'` is a reduction of `t`, then from every initial state `s`, `t` and
+/-- **[1] Observation 1.** If `t'` is a reduction of `t`, then from every initial state `s`, `t` and
 `t'` started in the image of `s` have the same interface. -/
 theorem Transducer.IsReduction.interface_eq {t t' : Transducer T A O} (h : t.IsReduction t')
     (s : t.S) : t'.interface (h.reduction.φ s) = t.interface s := by

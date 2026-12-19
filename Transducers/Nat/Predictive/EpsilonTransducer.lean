@@ -4,7 +4,7 @@ import Transducers.Predictive.Basic
 /-!
 # The ε-transducer of an interface
 
-The *ε-transducer* `E(I)` of an interface `I` (Definition 7 of the paper) has as states the
+The *ε-transducer* `E(I)` of an interface `I` ([1] Definition 7) has as states the
 classes of histories under predictive equivalence that can be reached from the empty history. From
 the class of `h` it draws the observations from the residual `I_h`, and after each step it moves
 to the class of the extended history (or stays put, on steps of probability zero).
@@ -19,9 +19,9 @@ discrete σ-algebra, which makes every map out of countable data measurable.
   restarted from the state reached.
 * `StepInterface.coe_interface_epsTransducer`: from the class of `h`, it has the residual `I_h` as
   interface; in particular it implements `I` from the class of the empty history
-  (`StepInterface.interface_epsTransducer_init`, first half of Proposition 1).
+  (`StepInterface.interface_epsTransducer_init`, first half of [1] Proposition 1).
 * `StepInterface.isDeterministic_epsTransducer`, `StepInterface.isPredictive_epsTransducer`: it is
-  deterministic, hence predictive (second half of the first part of Proposition 1).
+  deterministic, hence predictive (second half of the first part of [1] Proposition 1).
 -/
 
 open MeasureTheory ProbabilityTheory ProbabilityTheory.Kernel
@@ -292,7 +292,7 @@ theorem epsKernel_map_splitIicIoi (d : ℕ) (s : I.EpsState) (a : ℕ → A) :
 theorem isCausalMarkov_epsKernel : I.epsKernel.IsCausalMarkov := fun d ↦
   ⟨I.epsPast d, I.epsFuture d, inferInstance, inferInstance, I.epsKernel_map_splitIicIoi d⟩
 
-/-- **The ε-transducer of an interface** (Definition 7). -/
+/-- **The ε-transducer of an interface** ([1] Definition 7). -/
 def epsTransducer : Transducer ℕ A O where
   S := I.EpsState
   toKernel := I.epsKernel
@@ -307,7 +307,7 @@ theorem coe_interface_epsTransducer (s : I.EpsState) :
   rw [epsKernel_apply, Measure.map_map (by fun_prop) (s.measurable_path' a)]
   exact Measure.map_id'
 
-/-- **The ε-transducer implements the interface** (first part of Proposition 1): from the class
+/-- **The ε-transducer implements the interface** (first part of [1] Proposition 1): from the class
 of the empty history, its interface is the one given by `I`. -/
 theorem interface_epsTransducer_init :
     I.epsTransducer.interface EpsState.init = I.toInterface := by
@@ -330,7 +330,7 @@ theorem isDeterministic_epsTransducer : I.epsTransducer.IsDeterministic := by
   exact Prod.ext (EpsState.run_congr _ (fun i hi ↦ (extendIic_restrictIic n a (by omega)).symm)
     (fun i hi ↦ (extendIic_restrictIic n o (by omega)).symm)) rfl
 
-/-- **The ε-transducer is predictive** (first part of Proposition 1). -/
+/-- **The ε-transducer is predictive** (first part of [1] Proposition 1). -/
 theorem isPredictive_epsTransducer : I.epsTransducer.IsPredictive :=
   I.isDeterministic_epsTransducer.isPredictive
 

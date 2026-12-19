@@ -5,10 +5,10 @@ import Transducers.Nat.Predictive.Sequences
 # Residual interfaces
 
 A *finite history* `h` is a number `h.1` of steps, with the actions and observations at times `0, …,
-h.1 - 1`. The *residual* of an interface `I` at `h` (the paper's `I_h`, Eq. (4)) is the law of the
+h.1 - 1`. The *residual* of an interface `I` at `h` ([1] `I_h`, Eq. (4)) is the law of the
 observations after `h`, given the actions after `h`, re-indexed to start at time `0`.
 
-The paper defines `I_h` by conditioning on `h`, which only determines it when `h` has positive
+[1] defines `I_h` by conditioning on `h`, which only determines it when `h` has positive
 probability. Instead we read the residual off the Ionescu-Tulcea trajectory of `I`: lay `h` out as
 the trajectory up to time `h.1`, and run `Kernel.traj` from there. This is defined for every
 history, and involves no choice of conditional law.
@@ -23,7 +23,7 @@ are:
   `StepInterface.extProb h u` after `h`;
 * the chain rule `StepInterface.resid_cylinder`: the probability of the steps `u` followed by an
   event `B` is `extProb h u` times the probability of `B` under the residual at `h` extended by `u`;
-* at extensions of positive probability, the residual is the conditional law of Eq. (4)
+* at extensions of positive probability, the residual is the conditional law of [1] Eq. (4)
   (`StepInterface.condResid_resid`).
 
 ## Main results
@@ -31,7 +31,7 @@ are:
 * `StepInterface.resid`: the residual of an interface at a finite history.
 * `StepInterface.resid_map_splitFin`: splitting the residual after `j` steps.
 * `StepInterface.resid_cylinder`, `StepInterface.extProb_append`: the chain rule.
-* `StepInterface.condResid_resid`: the residual agrees with Eq. (4).
+* `StepInterface.condResid_resid`: the residual agrees with [1] Eq. (4).
 -/
 
 open MeasureTheory ProbabilityTheory Finset Preorder ProbabilityTheory.Kernel
@@ -120,7 +120,7 @@ lemma measurable_layout_glue {k : ℕ} (b : Fin k → A) (w : Fin k → O) :
   unfold layout
   fun_prop
 
-/-- **The residual of `I` at the history `h`** (the paper's `I_h`): given the actions `c` after
+/-- **The residual of `I` at the history `h`** ([1] `I_h`): given the actions `c` after
 `h`, lay out `h` followed by `c` as the trajectory up to time `h.1`, and read off the observations
 from time `h.1` on. -/
 def resid (h : FinHist A O) : Kernel (ℕ → A) (ℕ → O) :=
@@ -372,8 +372,8 @@ theorem extProb_append [Nonempty A] (h u v : FinHist A O) :
 /-! ### The residual by conditioning -/
 
 omit [MeasurableSingletonClass O] in
-/-- **The residual of a kernel at a history by conditioning** (Eq. (4)): given the actions of `u`
-and then `c`, condition on the observations of `u`, and drop the first `u.1` observations. -/
+/-- **The residual of a kernel at a history by conditioning** ([1] Eq. (4)): given the actions of
+`u` and then `c`, condition on the observations of `u`, and drop the first `u.1` observations. -/
 def _root_.ProbabilityTheory.Kernel.condResid (ν : Kernel (ℕ → A) (ℕ → O)) (u : FinHist A O)
     (c : ℕ → A) : Measure (ℕ → O) :=
   ((ν (glue u.2.1 c))[|restrictFin u.1 ⁻¹' {u.2.2}]).map (shiftBy u.1)

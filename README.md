@@ -37,8 +37,15 @@ Files directly under `Transducers/` work over a general linearly ordered time `T
 
 | File | Contents |
 | --- | --- |
-| `Hom.lean` | Homomorphisms of transducers (`Transducer.Hom`, [1] Definition 2), reductions (`Transducer.IsReduction`), the reduction preorder on transducers and its antisymmetrization `Transducer.Equiv`. |
-| `HomInterface.lean` | Homomorphisms transport interfaces (`Transducer.Hom.interface_comap`); reductions preserve interfaces (`Transducer.IsReduction.interface_eq`, [1] Observation 1). |
+| `Hom/Basic.lean` | The maps of a homomorphism (`Transducer.HomData`), shared with approximate homomorphisms; homomorphisms of transducers (`Transducer.Hom`, [1] Definition 2), reductions (`Transducer.IsReduction`), the reduction preorder on transducers and its antisymmetrization `Transducer.Equiv`. |
+| `Hom/Interface.lean` | Homomorphisms transport interfaces (`Transducer.Hom.interface_comap`); reductions preserve interfaces (`Transducer.IsReduction.interface_eq`, [1] Observation 1). |
+
+### Approximate homomorphisms
+
+| File | Contents |
+| --- | --- |
+| `EpsHom/TotalVariation.lean` | Facts on Mathlib's total variation distance `etvDist` (twice that of [1]): pushing forward does not increase it (`MeasureTheory.etvDist_map_le`). |
+| `EpsHom/Basic.lean` | ε-homomorphisms up to a horizon `τ` (`Transducer.EpsHom`, [1] Definition 8, which is `τ = 1` in discrete time on `Set.Ioi (0 : ℕ)`); they compose adding their errors (`Transducer.EpsHom.comp`, [1] Proposition 2), and so do ε-reductions (`Transducer.IsEpsReduction.trans`). |
 
 ### From interfaces to transducers
 
@@ -95,8 +102,10 @@ Each file and the library files it imports directly:
 | `AnticipationFree` | `Transducer` |
 | `Interface` | `AnticipationFree` |
 | `Reindex` | `Interface` |
-| `Hom` | `Transducer` |
-| `HomInterface` | `Hom`, `Interface` |
+| `Hom/Basic` | `Transducer` |
+| `Hom/Interface` | `Hom/Basic`, `Interface` |
+| `EpsHom/TotalVariation` | — |
+| `EpsHom/Basic` | `Hom/Basic`, `EpsHom/TotalVariation` |
 | `HistoryTransducer` | `Interface` |
 | `Predictive/Basic` | `HistoryTransducer` |
 | `Stationary/Basic` | `Interface` |
@@ -109,6 +118,6 @@ Each file and the library files it imports directly:
 | `Nat/Predictive/Residual` | `Nat/InterfaceFuture`, `Nat/Predictive/Sequences` |
 | `Nat/Predictive/Equivalence` | `Nat/Predictive/Residual` |
 | `Nat/Predictive/EpsilonTransducer` | `Nat/Predictive/Equivalence`, `Predictive/Basic` |
-| `Nat/Predictive/EpsilonMinimal` | `Nat/Predictive/EpsilonTransducer`, `Hom` |
+| `Nat/Predictive/EpsilonMinimal` | `Nat/Predictive/EpsilonTransducer`, `Hom/Basic` |
 | `Nat/Predictive/EpsilonStationary` | `Nat/Predictive/EpsilonTransducer`, `Stationary/Basic`, `Reindex` |
 | `Nat/Predictive/EpsilonMinimalStationary` | `Nat/Predictive/EpsilonMinimal`, `Nat/Predictive/EpsilonStationary`, `Stationary/Predictive` |

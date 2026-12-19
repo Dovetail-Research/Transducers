@@ -3,14 +3,14 @@ import Transducers.HistoryTransducer
 /-!
 # Predictive and deterministic transducers
 
-A transducer is *predictive* (Definition 6 of the paper) if its internal state carries no
+A transducer is *predictive* ([1] Definition 6) if its internal state carries no
 information about the future that is not already available from the observable history: at every
 index `d`, the observations after `d` are generated from the actions and the observations up to `d`
 by a single kernel, which does not see the state at `d`. Equivalently, any two states that can occur
 after the same observable past generate the same future (up to null sets).
 
 A transducer is *deterministic* if its state at every index is a measurable function of the initial
-state and the actions and observations so far (the ε-transducer of the paper evolves this way). Both
+state and the actions and observations so far (the ε-transducer of [1] evolves this way). Both
 notions make sense for any linearly ordered index type `T`.
 
 ## Main results
@@ -49,10 +49,10 @@ lemma measurable_futureObs (d : T) : Measurable (futureObs (S := S) (O := O) d) 
 
 variable (t : Transducer T A O)
 
-/-- **Predictive transducers** (Definition 6). Started from any state `s`, at every index `d` the
-observations after `d` are drawn from a kernel `G` that only sees the actions and the observations
-up to `d`: given the observable past, the state at `d` carries no further information about the
-future. -/
+/-- **Predictive transducers** ([1] Definition 6). Started from any state `s`, at every index `d`
+the observations after `d` are drawn from a kernel `G` that only sees the actions and the
+observations up to `d`: given the observable past, the state at `d` carries no further information
+about the future. -/
 def IsPredictive : Prop :=
   ∀ (s : t.S) (d : T), ∃ G : Kernel ((T → A) × (Set.Iic d → O)) (Set.Ioi d → O),
     IsMarkovKernel G ∧ ∀ a,

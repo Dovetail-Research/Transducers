@@ -7,8 +7,8 @@ An *interface* over a linearly ordered time `T` is an anticipation-free Markov k
 paths to observation paths: it gives the law of the observations given the actions, and its
 observations up to time `d` only depend on the actions up to time `d`.
 
-Every transducer started in a state `s` has an interface, `Transducer.interface t s` (the
-`I_{T,s}` of the paper): run it from `s` and forget the states. Conversely, an interface is a
+Every transducer started in a state `s` has an interface, `Transducer.interface t s` ([1]
+`I_{T,s}`): run it from `s` and forget the states. Conversely, an interface is a
 transducer that forgets its state.
 
 In discrete time, interfaces are usually given step by step, by the law of the next observation
@@ -57,7 +57,7 @@ lemma ext_apply {I J : Interface T A O} (h : ∀ a, I a = J a) : I = J :=
 
 end Interface
 
-/-- **The interface of a transducer** started in the state `s` (the paper's `I_{T,s}`): run the
+/-- **The interface of a transducer** started in the state `s` ([1] `I_{T,s}`): run the
 transducer from `s`, and forget the states. -/
 def Transducer.interface (t : Transducer T A O) (s : t.S) : Interface T A O where
   toKernel := (t.toKernel.comap (Prod.mk s) measurable_prodMk_left).map fun y d ↦ (y d).2

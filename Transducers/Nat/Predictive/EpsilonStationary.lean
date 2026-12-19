@@ -49,8 +49,9 @@ restarted from the state at `n`, is stationary once moved to the positive times 
 theorem Transducer.isStationary_reindexIso_of_restart (t : Transducer ℕ A O)
     (ht : ∀ (n : ℕ) (s : t.S) (a : ℕ → A),
       (t (s, a)).map (splitIicIoi n) = (t (s, a)).map (restrictIic n) ⊗ₘ
-        ((t.toKernel.comap (fun p ↦ (p.1, unshiftIoi n p.2)) (by fun_prop)).map (reindexIoi n)).comap
-          (fun z ↦ ((z ⟨n, Set.mem_Iic.2 le_rfl⟩).1, restrictIoi n a)) (by fun_prop)) :
+        ((t.toKernel.comap (fun p ↦ (p.1, unshiftIoi n p.2)) (by fun_prop)).map
+          (reindexIoi n)).comap (fun z ↦ ((z ⟨n, Set.mem_Iic.2 le_rfl⟩).1, restrictIoi n a))
+            (by fun_prop)) :
     (t.reindexIso Nat.succOrderIso).IsStationary := by
   set e := Nat.succOrderIso with he
   have he1 : ∀ n, (e n : ℕ) = n + 1 := Nat.coe_succOrderIso
@@ -73,9 +74,10 @@ theorem Transducer.isStationary_reindexIso_of_restart (t : Transducer ℕ A O)
   let Ψ : (Set.Ioi n → t.S × O) → (Set.Ioi (0 : ℕ) → t.S × O) :=
     fun w k ↦ w ⟨e.symm ⟨d + k, hmem k⟩, hlt k⟩
   have hΨ : Measurable Ψ := Measurable.of_eval fun _ ↦ measurable_pi_apply _
-  set F := ((t.toKernel.comap (fun p ↦ (p.1, unshiftIoi n p.2)) (by fun_prop)).map (reindexIoi n)).comap
-    (fun z : Set.Iic n → t.S × O ↦ ((z ⟨n, Set.mem_Iic.2 le_rfl⟩).1, restrictIoi n a'))
-    (by fun_prop)
+  set F := ((t.toKernel.comap (fun p ↦ (p.1, unshiftIoi n p.2)) (by fun_prop)).map
+    (reindexIoi n)).comap
+      (fun z : Set.Iic n → t.S × O ↦ ((z ⟨n, Set.mem_Iic.2 le_rfl⟩).1, restrictIoi n a'))
+      (by fun_prop)
   -- After `n`, the restarted transducer is the reindexed one, restarted.
   have hfut : ∀ x, (F x).map Ψ = (t.reindexIso e).toKernel.comap
       (fun z ↦ ((z ⟨d, Set.mem_Iic.2 le_rfl⟩).1, shiftAfter d a)) (by fun_prop) (hΦ.pull x) := by

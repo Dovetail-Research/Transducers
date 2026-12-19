@@ -1,16 +1,16 @@
 import Transducers.Nat.Predictive.EpsilonTransducer
-import Transducers.Hom
+import Transducers.Hom.Basic
 
 /-!
 # Minimality of the ε-transducer
 
-The second part of Proposition 1: every predictive transducer implementing an interface `I` reduces
-to the ε-transducer `E(I)`.
+The second part of [1] Proposition 1: every predictive transducer implementing an interface `I`
+reduces to the ε-transducer `E(I)`.
 
-Here *predictive* is the paper's Definition 6 read literally (`Transducer.IsInterfacePredictive`):
+Here *predictive* is [1] Definition 6 read literally (`Transducer.IsInterfacePredictive`):
 from every initial state `s`, at every time `n`, almost surely the interface of the state at time
 `n` (run from time `0`) is the residual of the interface of `s` at the history so far, defined by
-conditioning as in Eq. (4) (`ProbabilityTheory.Kernel.condResid`). By
+conditioning as in [1] Eq. (4) (`ProbabilityTheory.Kernel.condResid`). By
 `StepInterface.condResid_resid` this is the residual of `StepInterface.resid` whenever the history
 has positive probability, so the ε-transducer is predictive in this sense, and a predictive
 transducer follows the runs of the ε-transducer. Since the states of `t` must be sent to states of
@@ -20,9 +20,9 @@ Everything assumes countable actions and observations with measurable singletons
 
 ## Main results
 
-* `Transducer.IsInterfacePredictive`: the paper's Definition 6.
+* `Transducer.IsInterfacePredictive`: [1] Definition 6.
 * `StepInterface.isInterfacePredictive_epsTransducer`: the ε-transducer is predictive in this sense.
-* `Transducer.IsInterfacePredictive.isReduction_epsTransducer`: Proposition 1, second part.
+* `Transducer.IsInterfacePredictive.isReduction_epsTransducer`: [1] Proposition 1, second part.
 -/
 
 open MeasureTheory ProbabilityTheory ProbabilityTheory.Kernel
@@ -33,9 +33,9 @@ noncomputable section
 
 variable {A O : Type} [MeasurableSpace A] [MeasurableSpace O]
 
-/-! ### Predictive transducers in the sense of the paper -/
+/-! ### Predictive transducers in the sense of [1] -/
 
-/-- **Predictive transducers** (Definition 6, literally): from every initial state `s`, at every
+/-- **Predictive transducers** ([1] Definition 6, literally): from every initial state `s`, at every
 time `n`, almost surely the interface of the state at time `n` is the residual of the interface of
 `s` at the history up to time `n`. -/
 def Transducer.IsInterfacePredictive (t : Transducer ℕ A O) : Prop :=
@@ -86,7 +86,7 @@ lemma measurableSet_coe_interface_eq (t : Transducer ℕ A O) (J : Kernel (ℕ �
   exact measurableSet_eq_fun ((Kernel.measurable_coe _ (hobs (measurable_restrictFin _
     (measurableSet_singleton w)))).comp measurable_prodMk_right) measurable_const
 
-/-- **The ε-transducer is predictive in the sense of Definition 6.** -/
+/-- **The ε-transducer is predictive in the sense of [1] Definition 6.** -/
 theorem _root_.StepInterface.isInterfacePredictive_epsTransducer (I : StepInterface A O) :
     I.epsTransducer.IsInterfacePredictive := by
   intro (s : I.EpsState) n a
@@ -114,10 +114,10 @@ theorem _root_.StepInterface.isInterfacePredictive_epsTransducer (I : StepInterf
     rfl
   exact key
 
-/-- **The ε-transducer is the minimal predictive transducer** (Proposition 1, second part). Let `t`
-be predictive (in the sense of Definition 6), implement `I` from the state `s₀`, and let the
-interface of each of its states be the residual of a state of `E(I)`. Then `t` reduces to
-`E(I)`. -/
+/-- **The ε-transducer is the minimal predictive transducer** ([1] Proposition 1, second part).
+Let `t` be predictive (in the sense of [1] Definition 6), implement `I` from the state `s₀`, and
+let the interface of each of its states be the residual of a state of `E(I)`. Then `t` reduces
+to `E(I)`. -/
 theorem IsInterfacePredictive.isReduction_epsTransducer {I : StepInterface A O}
     {t : Transducer ℕ A O} (ht : t.IsInterfacePredictive) (s₀ : t.S)
     (himpl : t.interface s₀ = I.toInterface)

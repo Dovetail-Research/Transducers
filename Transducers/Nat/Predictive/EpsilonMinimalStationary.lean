@@ -5,15 +5,15 @@ import Transducers.Stationary.Predictive
 /-!
 # Minimality of the ε-transducer among stationary transducers
 
-The second part of Proposition 1 for stationary transducers, with predictive in the sense of
-`Transducer.IsPredictive` instead of the literal Definition 6.
+The second part of [1] Proposition 1 for stationary transducers, with predictive in the sense of
+`Transducer.IsPredictive` instead of the literal [1] Definition 6.
 
 A transducer over `ℕ` is stationary when it is once moved to the positive times along
 `Nat.succOrderIso`. Then after time `n` its observations are drawn from the interface of the state
 at `n`, on the remaining actions. If it is also predictive, this interface is almost surely a
 function of the observable past, and conditioning on a past of positive probability recovers it:
-so the transducer is predictive in the sense of Definition 6 (`Transducer.IsInterfacePredictive`),
-and the minimality of the ε-transducer applies.
+so the transducer is predictive in the sense of [1] Definition 6
+(`Transducer.IsInterfacePredictive`), and the minimality of the ε-transducer applies.
 
 Everything assumes countable actions and observations with measurable singletons. Countable
 actions cannot be dropped: predictiveness only constrains the interface of a state along each
@@ -25,9 +25,9 @@ null set for each path.
 * `Transducer.IsStationary.map_futureObs_of_reindexIso`: after time `n`, the observations are drawn
   from the interface of the state at `n`.
 * `Transducer.IsPredictive.isInterfacePredictive`: a stationary predictive transducer is predictive
-  in the sense of Definition 6.
-* `Transducer.IsPredictive.isReduction_epsTransducer`: Proposition 1, second part, for stationary
-  transducers.
+  in the sense of [1] Definition 6.
+* `Transducer.IsPredictive.isReduction_epsTransducer`: [1] Proposition 1, second part, for
+  stationary transducers.
 -/
 
 open MeasureTheory ProbabilityTheory ProbabilityTheory.Kernel
@@ -142,12 +142,12 @@ theorem IsStationary.map_futureObs_of_reindexIso {t : Transducer ℕ A O}
     Measure.map_map (by fun_prop) (by fun_prop)] at h
   exact h
 
-/-! ### Predictive in the sense of Definition 6 -/
+/-! ### Predictive in the sense of [1] Definition 6 -/
 
 variable [Countable A] [MeasurableSingletonClass A] [Countable O] [MeasurableSingletonClass O]
 
 omit [MeasurableSingletonClass A] in
-/-- **A stationary predictive transducer is predictive in the sense of Definition 6.** -/
+/-- **A stationary predictive transducer is predictive in the sense of [1] Definition 6.** -/
 theorem IsPredictive.isInterfacePredictive {t : Transducer ℕ A O}
     (hst : (t.reindexIso Nat.succOrderIso).IsStationary) (hp : t.IsPredictive) :
     t.IsInterfacePredictive := by
@@ -275,7 +275,7 @@ theorem IsPredictive.isInterfacePredictive {t : Transducer ℕ A O}
     (t.interface s).anticipationFree.condResid_congr _ hcm (measurableSet_singleton v),
     hy ⟨m, restrictFin m c⟩ m v]
 
-/-- **The ε-transducer is the minimal stationary predictive transducer** (Proposition 1, second
+/-- **The ε-transducer is the minimal stationary predictive transducer** ([1] Proposition 1, second
 part). Let `t` be stationary and predictive, implement `I` from the state `s₀`, and let the
 interface of each of its states be the residual of a state of `E(I)`. Then `t` reduces to
 `E(I)`. -/

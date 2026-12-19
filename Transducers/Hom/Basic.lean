@@ -4,7 +4,9 @@ import Mathlib.Order.Antisymmetrization
 /-!
 # Homomorphisms and reductions of transducers
 
-* `Transducer.Hom t t'`: a homomorphism of transducers (Definition 2 of the paper), with identities
+* `Transducer.HomData t t'`: maps on states, observations and actions, shared by homomorphisms and
+  approximate homomorphisms.
+* `Transducer.Hom t t'`: a homomorphism of transducers ([1] Definition 2), with identities
   `Transducer.Hom.id` and composition `Transducer.Hom.comp`.
 * `Transducer.IsReduction t t'`: `t'` is obtained from `t` by a surjective map of state spaces.
 * The reduction preorder on `Transducer T A O`, with `s ≤ t ↔ t.IsReduction s`, and its
@@ -17,34 +19,44 @@ variable {T A O A' O' A'' O'' : Type} [LinearOrder T] [MeasurableSpace A] [Measu
   [MeasurableSpace A'] [MeasurableSpace O'] [MeasurableSpace A''] [MeasurableSpace O'']
   (t : Transducer T A O) (t' : Transducer T A' O') (t'' : Transducer T A'' O'')
 
-/-- A homomorphism between two transducers: measurable maps `φ` on states, `f` on observations
-and `g` on actions, applied pointwise at each index, such that running `t'` from the translated
-initial state on the translated actions gives the pushforward along `φ` and `f` of the outputs
-of `t`. -/
-@[ext]
-structure Transducer.Hom where
+/-- The data of a homomorphism between two transducers: measurable maps `φ` on states, `f` on
+observations and `g` on actions, applied pointwise at each index. Homomorphisms (`Transducer.Hom`)
+and approximate homomorphisms (`Transducer.EpsHom`) both extend it. -/
+structure Transducer.HomData where
   φ : t.S → t'.S
   hφ : Measurable φ := by fun_prop
   f : O → O'
   hf : Measurable f := by fun_prop
   g : A → A'
   hg : Measurable g := by fun_prop
+
+namespace Transducer.HomData
+
+variable {t t'}
+
+/-- Allow the tactic fun_prop to detect that φ is measurable -/
+@[fun_prop]
+lemma measurable_φ (h : t.HomData t') : Measurable h.φ := h.hφ
+
+@[fun_prop]
+lemma measurable_f (h : t.HomData t') : Measurable h.f := h.hf
+
+@[fun_prop]
+lemma measurable_g (h : t.HomData t') : Measurable h.g := h.hg
+
+end Transducer.HomData
+
+/-- A homomorphism between two transducers ([1] Definition 2): running `t'` from the
+translated initial state on the translated actions gives the pushforward along `φ` and `f` of the
+outputs of `t`. -/
+@[ext]
+structure Transducer.Hom extends t.HomData t' where
   compat : t'.toKernel.comap (fun x ↦ (φ x.1, fun d ↦ g (x.2 d))) (by fun_prop) =
     t.toKernel.map (fun y d ↦ Prod.map φ f (y d))
 
 namespace Transducer.Hom
 
 variable {t t' t''}
-
-/-- Allow the tactic fun_prop to detect that φ is measurable -/
-@[fun_prop]
-lemma measurable_φ (h : t.Hom t') : Measurable h.φ := h.hφ
-
-@[fun_prop]
-lemma measurable_f (h : t.Hom t') : Measurable h.f := h.hf
-
-@[fun_prop]
-lemma measurable_g (h : t.Hom t') : Measurable h.g := h.hg
 
 /-- The compatibility condition, applied to an initial state and an action path. -/
 lemma compat_apply (h : t.Hom t') (s : t.S) (a : T → A) :
@@ -90,8 +102,9 @@ section Reduction
 
 variable {t t' t'' : Transducer T A O}
 
-/-- A reduction is between the same input and output spaces, with a reduced state space -/
-def Transducer.Hom.reduction (h : t.Hom t') : Prop :=
+/-- A reduction is between the same input and output spaces, with a reduced state space. This is
+shared by homomorphisms and approximate homomorphisms. -/
+def Transducer.HomData.reduction (h : t.HomData t') : Prop :=
   h.φ.Surjective ∧ h.f = id ∧ h.g = id
 
 /-- Specfies whether a transducer is a reduction of another -/
@@ -119,7 +132,7 @@ noncomputable def Transducer.IsReduction.reduction (h : t.IsReduction t') : t.Ho
 
 /-- A chosen homomorphism is a reduction -/
 lemma Transducer.IsReduction.reduction_spec (h : t.IsReduction t') : h.reduction.reduction :=
-  Exists.choose_spec _
+  h.choose_spec
 
 /-- Restate the compatability condition for reductions -/
 lemma Transducer.IsReduction.compat (h : t.IsReduction t') :
