@@ -3,6 +3,7 @@ import Transducers.Reindex
 import Transducers.Interface
 import Transducers.Hom.Interface
 import Transducers.EpsHom.Interface
+import Transducers.Nat.Linear.Interface
 import Transducers.HistoryTransducer
 import Transducers.Predictive.Basic
 import Transducers.Nat.HistoryTransducer

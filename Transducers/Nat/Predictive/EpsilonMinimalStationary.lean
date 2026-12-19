@@ -40,21 +40,6 @@ variable {A O : Type} [MeasurableSpace A] [MeasurableSpace O]
 
 /-! ### Laws of the first observations -/
 
-/-- The observations of an anticipation-free kernel at times `< N` only depend on the actions at
-times `< N`. -/
-lemma ProbabilityTheory.Kernel.AnticipationFree.map_restrictFin_eq {ν : Kernel (ℕ → A) (ℕ → O)}
-    [IsMarkovKernel ν] (hν : ν.AnticipationFree) {N : ℕ} {x x' : ℕ → A}
-    (h : ∀ i < N, x i = x' i) : (ν x).map (restrictFin N) = (ν x').map (restrictFin N) := by
-  rcases N with _ | N
-  · ext1 S hS
-    rw [Measure.map_apply (measurable_restrictFin 0) hS,
-      Measure.map_apply (measurable_restrictFin 0) hS]
-    rcases (Set.subsingleton_of_subsingleton (s := S)).eq_empty_or_singleton with rfl | ⟨w, rfl⟩
-    · simp
-    · rw [show restrictFin 0 ⁻¹' {w} = Set.univ from
-        Set.eq_univ_of_forall fun _ ↦ Subsingleton.elim _ _, measure_univ, measure_univ]
-  · exact hν.map_restrictFin N x x' fun i hi ↦ h i (by omega)
-
 /-- The residual by conditioning of an anticipation-free kernel is anticipation-free: its
 observations at times `< m` only depend on the actions at times `< m`. -/
 lemma ProbabilityTheory.Kernel.AnticipationFree.condResid_congr [MeasurableSingletonClass O]

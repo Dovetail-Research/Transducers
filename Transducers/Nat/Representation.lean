@@ -54,6 +54,21 @@ lemma AnticipationFree.map_restrictFin {ν : Kernel (ℕ → A) (ℕ → O)} (h�
     ← Measure.map_map hg (measurable_restrictIic n),
     hν n x y (funext fun i ↦ hxy i (Set.mem_Iic.1 i.2))]
 
+/-- The observations of an anticipation-free kernel at times `< N` only depend on the actions at
+times `< N`. -/
+lemma AnticipationFree.map_restrictFin_eq {ν : Kernel (ℕ → A) (ℕ → O)}
+    [IsMarkovKernel ν] (hν : ν.AnticipationFree) {N : ℕ} {x x' : ℕ → A}
+    (h : ∀ i < N, x i = x' i) : (ν x).map (restrictFin N) = (ν x').map (restrictFin N) := by
+  rcases N with _ | N
+  · ext1 S hS
+    rw [Measure.map_apply (measurable_restrictFin 0) hS,
+      Measure.map_apply (measurable_restrictFin 0) hS]
+    rcases (Set.subsingleton_of_subsingleton (s := S)).eq_empty_or_singleton with rfl | ⟨w, rfl⟩
+    · simp
+    · rw [show restrictFin 0 ⁻¹' {w} = Set.univ from
+        Set.eq_univ_of_forall fun _ ↦ Subsingleton.elim _ _, measure_univ, measure_univ]
+  · exact hν.map_restrictFin N x x' fun i hi ↦ h i (by omega)
+
 /-- The joint law of the observations of `ν` at times `0, …, n - 1` and at time `n`, given the
 actions at times `0, …, n` (extended arbitrarily to later times). -/
 def stepLaw (n : ℕ) : Kernel (Fin (n + 1) → A) ((Fin n → O) × O) :=
