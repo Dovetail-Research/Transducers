@@ -29,16 +29,16 @@ Files directly under `Transducers/` work over a general linearly ordered time `T
 | `Kernel.lean` | Helpers for Markov kernels; restricting `T`-indexed paths to the past `Set.Iic d` and future `Set.Ioi d` of a time and gluing them back (`restrictIic`, `restrictIoi`, `splitIicIoi`, `padAfter`); the causal-Markov property `Kernel.IsCausalMarkov`. |
 | `KernelTheorems.lean` | Small general lemmas on kernels not present in Mathlib. Currently not imported by the library. |
 | `Transducer.lean` | The definition of `Transducer T A O`: a causal-Markov kernel from an initial state and an action path to a path of states and observations. |
-| `AnticipationFree.lean` | Anticipation-free kernels (`Kernel.AnticipationFree`), and the observation kernel `Transducer.obsKernel` of a transducer started in a state, which is anticipation-free. |
-| `Reindex.lean` | Reindexing a transducer along a suitable time map (`Transducer.reindex`). |
-| `Interface.lean` | Interfaces (`Interface T A O`): anticipation-free Markov kernels from action paths to observation paths. The interface `Transducer.interface t s` of a transducer, and reindexing interfaces. |
+| `AnticipationFree.lean` | Anticipation-free kernels (`Kernel.AnticipationFree`); the outputs of a transducer up to `d` only depend on the actions up to `d`. |
+| `Interface.lean` | Interfaces (`Interface T A O`): anticipation-free Markov kernels from action paths to observation paths. The interface `Transducer.interface t s` of a transducer started in a state. |
+| `Reindex.lean` | Reindexing a transducer along a suitable time map (`Transducer.reindex`), and reindexing interfaces compatibly (`Interface.reindex`, `Transducer.interface_reindex`). |
 
 ### Homomorphisms and reductions
 
 | File | Contents |
 | --- | --- |
 | `Hom.lean` | Homomorphisms of transducers (`Transducer.Hom`, [1] Definition 2), reductions (`Transducer.IsReduction`), the reduction preorder on transducers and its antisymmetrization `Transducer.Equiv`. |
-| `HomObsKernel.lean` | Homomorphisms transport observation kernels (`Transducer.Hom.obsKernel_comap`); reductions preserve interfaces (`Transducer.IsReduction.interface_eq`, [1] Observation 1). |
+| `HomInterface.lean` | Homomorphisms transport interfaces (`Transducer.Hom.interface_K_comap`); reductions preserve interfaces (`Transducer.IsReduction.interface_eq`, [1] Observation 1). |
 
 ### From interfaces to transducers
 
@@ -92,13 +92,13 @@ Each file and the library files it imports directly:
 | --- | --- |
 | `Transducer` | `Kernel` |
 | `AnticipationFree` | `Transducer` |
-| `Reindex` | `AnticipationFree` |
-| `Interface` | `Reindex` |
+| `Interface` | `AnticipationFree` |
+| `Reindex` | `Interface` |
 | `Hom` | `Transducer` |
-| `HomObsKernel` | `Hom`, `Interface` |
+| `HomInterface` | `Hom`, `Interface` |
 | `HistoryTransducer` | `Interface` |
 | `Predictive/Basic` | `HistoryTransducer` |
-| `Stationary/Basic` | `AnticipationFree` |
+| `Stationary/Basic` | `Interface` |
 | `Stationary/Predictive` | `Stationary/Basic`, `Predictive/Basic` |
 | `Nat/StepInterface` | `Nat/Traj`, `Interface` |
 | `Nat/Representation` | `Nat/StepInterface` |
@@ -109,4 +109,4 @@ Each file and the library files it imports directly:
 | `Nat/Predictive/Equivalence` | `Nat/Predictive/Residual` |
 | `Nat/Predictive/EpsilonTransducer` | `Nat/Predictive/Equivalence`, `Predictive/Basic` |
 | `Nat/Predictive/EpsilonMinimal` | `Nat/Predictive/EpsilonTransducer`, `Hom` |
-| `Nat/Predictive/EpsilonStationary` | `Nat/Predictive/EpsilonTransducer`, `Stationary/Basic` |
+| `Nat/Predictive/EpsilonStationary` | `Nat/Predictive/EpsilonTransducer`, `Stationary/Basic`, `Reindex` |

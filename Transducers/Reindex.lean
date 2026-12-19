@@ -1,4 +1,4 @@
-import Transducers.AnticipationFree
+import Transducers.Interface
 
 /-!
 # Reindexing transducers along a change of time
@@ -19,8 +19,9 @@ other step, holding each action for two steps.
 
 * `Set.MapsTo.pull`: read a family on a set at the images of the indices of another set.
 * `Transducer.reindex`: the transducer over `T'`.
-* `Transducer.obsKernel_reindex`: its observation kernel is the reindexed observation kernel.
 * `Transducer.reindexIso`: reindexing along an order isomorphism.
+* `Interface.reindex`, `Transducer.interface_reindex`: reindexing an interface, compatibly with
+  reindexing transducers.
 -/
 
 open MeasureTheory ProbabilityTheory ProbabilityTheory.Kernel
@@ -120,16 +121,67 @@ lemma reindex_K_apply (s : t.S) (a : T' → A) :
     (t.reindex hfg hg).K.1 (s, a) = (t.K.1 (s, pullPath f a)).map (pullPath g) :=
   t.reindexKernel_apply f g s a
 
-/-- The observation kernel of the reindexed transducer is the reindexed observation kernel. -/
-theorem obsKernel_reindex (s : t.S) (a : T' → A) :
-    (t.reindex hfg hg).obsKernel s a = (t.obsKernel s (pullPath f a)).map (pullPath g) := by
-  rw [Transducer.obsKernel_apply (t.reindex hfg hg), reindex_K_apply, obsKernel_apply,
-    Measure.map_map (by fun_prop) (by fun_prop), Measure.map_map (by fun_prop) (by fun_prop)]
-  rfl
-
 /-- **Reindexing a transducer along an order isomorphism** `e : T ≃o T'`: run on the actions read
 at `e`, with the outputs read at `e.symm`. -/
 abbrev reindexIso (e : T ≃o T') : Transducer T' A O :=
   t.reindex e.to_galoisConnection e.symm.strictMono
 
 end Transducer
+
+/-! ### Reindexing interfaces -/
+
+namespace Interface
+
+variable (I : Interface T A O) (f : T → T') (g : T' → T)
+
+/-- The kernel of the reindexed interface: feed the actions read at `f`, and read the
+observations at `g`. -/
+def reindexKernel : Kernel (T' → A) (T' → O) :=
+  (I.K.1.comap (pullPath f) (by fun_prop)).map (pullPath g)
+
+instance : IsMarkovKernel (I.reindexKernel f g) :=
+  IsMarkovKernel.map _ (by fun_prop)
+
+omit [LinearOrder T'] in
+lemma reindexKernel_apply (a : T' → A) :
+    I.reindexKernel f g a = (I.K.1 (pullPath f a)).map (pullPath g) := by
+  rw [reindexKernel, Kernel.map_apply _ (by fun_prop), comap_apply]
+
+variable {f g}
+
+lemma anticipationFree_reindexKernel (hfg : GaloisConnection f g) :
+    (I.reindexKernel f g).AnticipationFree := by
+  intro d x y hxy
+  have hO : Set.MapsTo g (Set.Iic d) (Set.Iic (g d)) := fun _ hj ↦ hfg.monotone_u hj
+  have hpast : ∀ z : T' → A, (I.reindexKernel f g z).map (restrictIic d) =
+      ((I.K.1 (pullPath f z)).map (restrictIic (g d))).map hO.pull := fun z ↦ by
+    rw [reindexKernel_apply, Measure.map_map (by fun_prop) (by fun_prop),
+      Measure.map_map (by fun_prop) (by fun_prop)]
+    rfl
+  have hr : restrictIic (g d) (pullPath f x) = restrictIic (g d) (pullPath f y) :=
+    funext fun i ↦ congrFun hxy ⟨f i, Set.mem_Iic.2 (hfg.l_le i.2)⟩
+  rw [hpast, hpast, I.anticipationFree (g d) _ _ hr]
+
+/-- **Reindexing an interface** along maps `f : T → T'` and `g : T' → T` forming a Galois
+connection: feed the actions read at `f`, and read the observations at `g`. -/
+def reindex (hfg : GaloisConnection f g) : Interface T' A O :=
+  ⟨⟨I.reindexKernel f g, inferInstance⟩, I.anticipationFree_reindexKernel hfg⟩
+
+lemma reindex_K_apply (hfg : GaloisConnection f g) (a : T' → A) :
+    (I.reindex hfg).K.1 a = (I.K.1 (pullPath f a)).map (pullPath g) :=
+  I.reindexKernel_apply f g a
+
+/-- **Reindexing an interface along an order isomorphism** `e : T ≃o T'`. -/
+abbrev reindexIso (e : T ≃o T') : Interface T' A O :=
+  I.reindex e.to_galoisConnection
+
+end Interface
+
+/-- The interface of a reindexed transducer is the reindexed interface. -/
+theorem Transducer.interface_reindex (t : Transducer T A O) {f : T → T'} {g : T' → T}
+    (hfg : GaloisConnection f g) (hg : StrictMono g) (s : t.S) :
+    (t.reindex hfg hg).interface s = (t.interface s).reindex hfg := by
+  refine Interface.ext (Subtype.ext (Kernel.ext fun a ↦ ?_))
+  rw [Interface.reindex_K_apply, interface_K_apply, interface_K_apply, reindex_K_apply,
+    Measure.map_map (by fun_prop) (by fun_prop), Measure.map_map (by fun_prop) (by fun_prop)]
+  rfl

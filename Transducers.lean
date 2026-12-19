@@ -1,7 +1,7 @@
 import Transducers.Transducer
 import Transducers.Reindex
 import Transducers.Interface
-import Transducers.HomObsKernel
+import Transducers.HomInterface
 import Transducers.HistoryTransducer
 import Transducers.Predictive.Basic
 import Transducers.Nat.HistoryTransducer

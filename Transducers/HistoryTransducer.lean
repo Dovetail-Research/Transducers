@@ -268,12 +268,11 @@ def toTransducer (hI : I.HasFutureKernels) : Transducer T A O where
   K := ⟨I.histKernel, inferInstance⟩
   causalMarkov := I.isCausalMarkov_histKernel hI
 
-/-- From every initial state, the history transducer has the observation kernel of the
-interface. -/
-theorem obsKernel_toTransducer (hI : I.HasFutureKernels) (s : Hist T A O) :
-    (I.toTransducer hI).obsKernel s = I.K.1 := by
+/-- From every initial state, the history transducer has the kernel of the interface. -/
+theorem interface_K_toTransducer (hI : I.HasFutureKernels) (s : Hist T A O) :
+    ((I.toTransducer hI).interface s).K.1 = I.K.1 := by
   ext1 a
-  erw [Transducer.obsKernel_apply (t := I.toTransducer hI) (s := s)]
+  erw [Transducer.interface_K_apply (t := I.toTransducer hI) (s := s)]
   change (I.histKernel (s, a)).map (fun (y : T → (Hist T A O) × O) n ↦ (y n).2) = _
   rw [histKernel_apply, Measure.map_map (by fun_prop) (measurable_histPath' s a)]
   exact Measure.map_id
@@ -281,7 +280,7 @@ theorem obsKernel_toTransducer (hI : I.HasFutureKernels) (s : Hist T A O) :
 /-- **From every initial state, the history transducer has the interface `I`.** -/
 theorem interface_toTransducer (hI : I.HasFutureKernels) (s : Hist T A O) :
     (I.toTransducer hI).interface s = I :=
-  Interface.ext (Subtype.ext (I.obsKernel_toTransducer hI s))
+  Interface.ext (Subtype.ext (I.interface_K_toTransducer hI s))
 
 /-- **Every interface over a countable time, with standard Borel observations, is the interface
 of a transducer** started in some state. -/

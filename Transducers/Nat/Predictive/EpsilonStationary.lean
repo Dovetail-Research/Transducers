@@ -1,5 +1,6 @@
 import Transducers.Nat.Predictive.EpsilonTransducer
 import Transducers.Stationary.Basic
+import Transducers.Reindex
 
 /-!
 # The ε-transducer is stationary

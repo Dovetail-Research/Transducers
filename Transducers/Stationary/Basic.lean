@@ -1,4 +1,4 @@
-import Transducers.AnticipationFree
+import Transducers.Interface
 
 /-!
 # Stationary transducers
@@ -56,9 +56,9 @@ def IsStationary : Prop :=
 
 variable {t}
 
-/-- **After `d`, the observations are drawn from the observation kernel of the state at `d`**, on
-the actions after `d`: the kernel on the right is `t.obsKernel (z d).1 (shiftAfter d a)` at the
-past `z` (`Transducer.obsKernel_apply`). -/
+/-- **After `d`, the observations are drawn from the interface of the state at `d`**, on the
+actions after `d`: the kernel on the right is `(t.interface (z d).1).K.1 (shiftAfter d a)` at the
+past `z` (`Transducer.interface_K_apply`). -/
 theorem IsStationary.map_obs (ht : t.IsStationary) (d : Set.Ioi (0 : T)) (s : t.S)
     (a : Set.Ioi (0 : T) → A) :
     (t.K.1 (s, a)).map (fun y ↦ (restrictIic d y, shiftAfter d fun e ↦ (y e).2)) =

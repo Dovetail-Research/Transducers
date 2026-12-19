@@ -1,14 +1,15 @@
 import Transducers.Transducer
 
 /-!
-# Anticipation-free kernels and the observation kernel of a transducer
+# Anticipation-free kernels
 
 When the index type `T` carries a preorder (thought of as time), a kernel from action paths to
 observation paths is *anticipation-free* if its observations up to index `d` only depend on the
 actions up to index `d`: it cannot react to inputs from the future.
 
-Every transducer, started in a state `s`, induces such a kernel `Transducer.obsKernel t s` (the
-interface `I_{T,s}` of the paper): run the transducer from `s` and forget the states.
+The outputs of a transducer up to index `d` only depend on the actions up to index `d`
+(`Transducer.K_map_restrictIic`), so forgetting its states gives an anticipation-free kernel: see
+`Transducer.interface`.
 -/
 
 open MeasureTheory ProbabilityTheory
@@ -36,28 +37,5 @@ lemma K_map_restrictIic (d : T) (s : t.S) (a b : T → A) (hab : restrictIic d a
     have hx := congrArg (Measure.map Prod.fst) (h s x)
     rwa [Measure.map_map measurable_fst (by fun_prop), ← Measure.fst, Measure.fst_compProd] at hx
   rw [key, key, hab]
-
-/-- The observation kernel of a transducer started in the state `s` (the interface `I_{T,s}` of
-the paper): run the transducer from `s` on the given actions, and forget the states. -/
-def obsKernel (s : t.S) : Kernel (T → A) (T → O) :=
-  (t.K.1.comap (Prod.mk s) measurable_prodMk_left).map (fun y d ↦ (y d).2)
-
-instance (s : t.S) : IsMarkovKernel (t.obsKernel s) :=
-  Kernel.IsMarkovKernel.map _ (by fun_prop)
-
-lemma obsKernel_apply (s : t.S) (a : T → A) :
-    t.obsKernel s a = (t.K.1 (s, a)).map (fun y d ↦ (y d).2) := by
-  rw [obsKernel, Kernel.map_apply _ (by fun_prop), Kernel.comap_apply]
-
-/-- The observation kernel of a transducer is anticipation-free. -/
-theorem anticipationFree_obsKernel (s : t.S) : (t.obsKernel s).AnticipationFree := by
-  intro d a b hab
-  have hpast : ∀ x : T → A, (t.obsKernel s x).map (restrictIic d) =
-      ((t.K.1 (s, x)).map (restrictIic d)).map (fun (v : Set.Iic d → t.S × O) e ↦ (v e).2) :=
-    fun x ↦ by
-      rw [obsKernel_apply, Measure.map_map (measurable_restrictIic d) (by fun_prop),
-        Measure.map_map (by fun_prop) (measurable_restrictIic d)]
-      rfl
-  rw [hpast, hpast, t.K_map_restrictIic d s a b hab]
 
 end Transducer

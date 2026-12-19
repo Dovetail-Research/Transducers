@@ -65,7 +65,7 @@ initial state and the actions and observations up to `d`. -/
 def IsDeterministic : Prop :=
   ∃ σ : (d : T) → t.S × (Set.Iic d → A) × (Set.Iic d → O) → t.S, (∀ d, Measurable (σ d)) ∧
     ∀ s a, t.K.1 (s, a) =
-      (t.obsKernel s a).map (fun o d ↦ (σ d (s, restrictIic d a, restrictIic d o), o d))
+      ((t.interface s).K.1 a).map (fun o d ↦ (σ d (s, restrictIic d a, restrictIic d o), o d))
 
 /-- **A deterministic transducer is predictive.** The future after `d` is generated from the
 state at `d`, which is itself a function of the observable past. -/
@@ -117,7 +117,7 @@ theorem IsDeterministic.isPredictive {t : Transducer T A O} (ht : t.IsDeterminis
     rw [h2, ← hfst]
     rfl
   -- The state at `d` is a function of the observable past, so `M` lives on a graph.
-  let ν := (t.obsKernel s a).map (restrictIic d)
+  let ν := ((t.interface s).K.1 a).map (restrictIic d)
   have hgr : Measurable fun v : Set.Iic d → O ↦ (v, τ (a, v)) :=
     measurable_id.prodMk (hτ.comp measurable_prodMk_left)
   have hM : M = ν.map (fun v ↦ (v, τ (a, v))) := by
@@ -152,7 +152,7 @@ theorem isDeterministic_toTransducer : (I.toTransducer hI).IsDeterministic := by
   refine ⟨fun d p ↦ (d, (splitIicIoi d).symm (p.2.1, restrictIoi d p.1.2.1),
     (splitIicIoi d).symm (p.2.2, restrictIoi d p.1.2.2)), fun d ↦ by fun_prop, fun s a ↦ ?_⟩
   refine (I.histKernel_apply s a).trans ?_
-  erw [I.obsKernel_toTransducer hI]
+  erw [I.interface_K_toTransducer hI]
   congr 1
 
 /-- **The history transducer is predictive.** -/
