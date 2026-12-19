@@ -20,6 +20,7 @@ the results unchanged.
 
 ## Main results
 
+* `Transducer.HomData.tvDistIic`: the distance up to a horizon that ε-homomorphisms bound.
 * `Transducer.EpsHom t t' ε τ`: ε-homomorphisms up to the horizon `τ`.
 * `Transducer.Hom.toEpsHom`: a homomorphism is a `0`-homomorphism.
 * `Transducer.EpsHom.comp`: ε-homomorphisms compose, adding their errors ([1] Proposition 2).
@@ -34,28 +35,35 @@ variable {T A O A' O' A'' O'' : Type} [LinearOrder T] [MeasurableSpace A] [Measu
   [MeasurableSpace A'] [MeasurableSpace O'] [MeasurableSpace A''] [MeasurableSpace O'']
   (t : Transducer T A O) (t' : Transducer T A' O') (t'' : Transducer T A'' O'')
 
+variable {t t'} in
+/-- The total variation distance, on the paths up to `d`, between running `t'` from `φ s` on the
+translated actions and pushing the run of `t` from `s` on `a` forward along `φ` and `f`. -/
+noncomputable def Transducer.HomData.tvDistIic (h : t.HomData t') (d : T) (s : t.S) (a : T → A) :
+    ℝ≥0∞ :=
+  etvDist ((t' (h.φ s, fun e ↦ h.g (a e))).map (restrictIic d))
+    (((t (s, a)).map fun y e ↦ Prod.map h.φ h.f (y e)).map (restrictIic d))
+
 /-- An **ε-homomorphism up to the horizon `τ`** ([1] Definition 8, with `τ = 1` in
 discrete time): measurable maps `φ` on states, `f` on observations and `g` on actions such that,
 from every state `s` and on every action path `a`, running `t'` from `φ s` on the translated
 actions and pushing the outputs of `t` forward along `φ` and `f` give laws on the paths up to `τ`
 at total variation distance at most `ε`. -/
 structure Transducer.EpsHom (ε : ℝ≥0∞) (τ : T) extends t.HomData t' where
-  tv_le : ∀ s a, etvDist ((t' (φ s, fun d ↦ g (a d))).map (restrictIic τ))
-    (((t (s, a)).map fun y d ↦ Prod.map φ f (y d)).map (restrictIic τ)) ≤ ε
+  tvDistIic_le : ∀ s a, toHomData.tvDistIic τ s a ≤ ε
 
 variable {t t' t''} {ε ε' : ℝ≥0∞} {τ : T}
 
 /-- **A homomorphism is a `0`-homomorphism**, up to every horizon. -/
 def Transducer.Hom.toEpsHom (h : t.Hom t') (τ : T) : t.EpsHom t' 0 τ where
   toHomData := h.toHomData
-  tv_le s a := by rw [h.compat_apply, etvDist_self]
+  tvDistIic_le s a := by rw [HomData.tvDistIic, h.compat_apply, etvDist_self]
 
 namespace Transducer.EpsHom
 
 /-- An ε-homomorphism is an ε'-homomorphism for every `ε' ≥ ε`. -/
 def mono (h : t.EpsHom t' ε τ) (hε : ε ≤ ε') : t.EpsHom t' ε' τ where
   toHomData := h.toHomData
-  tv_le s a := (h.tv_le s a).trans hε
+  tvDistIic_le s a := (h.tvDistIic_le s a).trans hε
 
 variable (t) in
 /-- The identity `0`-homomorphism. -/
@@ -69,7 +77,7 @@ def comp (h' : t'.EpsHom t'' ε' τ) (h : t.EpsHom t' ε τ) : t.EpsHom t'' (ε 
   φ := h'.φ ∘ h.φ
   f := h'.f ∘ h.f
   g := h'.g ∘ h.g
-  tv_le s a := by
+  tvDistIic_le s a := by
     let push' : (T → t'.S × O') → T → t''.S × O'' := fun y d ↦ Prod.map h'.φ h'.f (y d)
     -- Pushing forward along `h'` commutes with looking up to `τ`, and does not increase distances.
     have hcomm : ∀ ν : Measure (T → t'.S × O'), (ν.map push').map (restrictIic τ) =
@@ -81,11 +89,11 @@ def comp (h' : t'.EpsHom t'' ε' τ) (h : t.EpsHom t' ε τ) : t.EpsHom t'' (ε 
         ((t (s, a)).map fun y d ↦ Prod.map h.φ h.f (y d)).map push' := by
       rw [Measure.map_map (by fun_prop) (by fun_prop)]
       rfl
-    rw [hpush, add_comm]
+    rw [HomData.tvDistIic, hpush, add_comm]
     refine (etvDist_triangle _ (((t' (h.φ s, fun d ↦ h.g (a d))).map push').map
-      (restrictIic τ)) _).trans (add_le_add (h'.tv_le (h.φ s) fun d ↦ h.g (a d)) ?_)
+      (restrictIic τ)) _).trans (add_le_add (h'.tvDistIic_le (h.φ s) fun d ↦ h.g (a d)) ?_)
     rw [hcomm, hcomm]
-    exact (etvDist_map_le (by fun_prop)).trans (h.tv_le s a)
+    exact (etvDist_map_le (by fun_prop)).trans (h.tvDistIic_le s a)
 
 @[simp] lemma comp_φ (h' : t'.EpsHom t'' ε' τ) (h : t.EpsHom t' ε τ) :
     (h'.comp h).φ = h'.φ ∘ h.φ := rfl

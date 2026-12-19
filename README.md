@@ -44,8 +44,9 @@ Files directly under `Transducers/` work over a general linearly ordered time `T
 
 | File | Contents |
 | --- | --- |
-| `EpsHom/TotalVariation.lean` | Facts on Mathlib's total variation distance `etvDist` (twice that of [1]): pushing forward does not increase it (`MeasureTheory.etvDist_map_le`). |
+| `EpsHom/TotalVariation.lean` | Facts on Mathlib's total variation distance `etvDist` (twice that of [1]): pushing forward does not increase it (`MeasureTheory.etvDist_map_le`), and neither does following two measures by the same Markov kernel (`MeasureTheory.etvDist_compProd_le_left`); following a measure by two kernels at distance at most `ε` gives measures at distance at most `ε` (`MeasureTheory.etvDist_compProd_le_right`). |
 | `EpsHom/Basic.lean` | ε-homomorphisms up to a horizon `τ` (`Transducer.EpsHom`, [1] Definition 8, which is `τ = 1` in discrete time on `Set.Ioi (0 : ℕ)`); they compose adding their errors (`Transducer.EpsHom.comp`, [1] Proposition 2), and so do ε-reductions (`Transducer.IsEpsReduction.trans`). |
+| `EpsHom/Interface.lean` | The worst-case and discounted distances between interfaces (`Interface.tvDistIic`, `Interface.discDist`, [1] Eq. (10), with `τ = 1` in discrete time). Between stationary transducers, the distance up to a horizon is subadditive (`Transducer.HomData.tvDistIic_add_le`), so an ε-homomorphism up to `τ` is an `(n + 1) ε`-homomorphism up to `(n + 1) τ` (`Transducer.EpsHom.tvDistIic_succNsmul_le`), and ε-homomorphisms approximately preserve interfaces (`Transducer.EpsHom.discDist_interface_le`, [1] Theorem 1). |
 
 ### From interfaces to transducers
 
@@ -106,6 +107,7 @@ Each file and the library files it imports directly:
 | `Hom/Interface` | `Hom/Basic`, `Interface` |
 | `EpsHom/TotalVariation` | — |
 | `EpsHom/Basic` | `Hom/Basic`, `EpsHom/TotalVariation` |
+| `EpsHom/Interface` | `EpsHom/Basic`, `Stationary/Predictive` |
 | `HistoryTransducer` | `Interface` |
 | `Predictive/Basic` | `HistoryTransducer` |
 | `Stationary/Basic` | `Interface` |
