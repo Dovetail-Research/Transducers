@@ -54,6 +54,7 @@ Files directly under `Transducers/` work over a general linearly ordered time `T
 | --- | --- |
 | `Linear/Basic.lean` | Linear transducers (`LinearTransducer A O`, [1] Definition 3) and the formal series they generate (`LinearTransducer.series`); linear homomorphisms (`LinearTransducer.Hom`), which preserve the series, and linear reductions (`LinearTransducer.IsReduction`, [1] Definition 5). |
 | `Linear/Hankel.lean` | The rows of the Hankel matrix of a formal series and its rank (`hankelRow`, `hankelRank`, [1] Definition 4); the Hankel transducer, which generates the series (`LinearTransducer.hankel`); every linear transducer spanned by its reachable vectors reduces to it (`LinearTransducer.isReduction_hankel`, [1] Lemma 1), and it is minimal (`LinearTransducer.hankelRank_le`). |
+| `Linear/Contractive.lean` | Contractive linear transducers for a given seminorm (`LinearTransducer.IsContractive`, [1] Definition 9), whose series is bounded by `1`; the prediction norm on the Hankel rows (`predNorm`), for which the Hankel transducer of a series bounded by `1` is contractive (`LinearTransducer.hankel_isContractive`). |
 
 ### From interfaces to transducers
 
@@ -86,7 +87,7 @@ depend on the time step.
 | `Nat/StepInterface.lean` | Step interfaces (`StepInterface A O`): the law of the next observation given the history so far. Via Ionescu-Tulcea (see [traj](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Probability/Kernel/IonescuTulcea/Traj.html#ProbabilityTheory.Kernel.traj)) they give an `Interface ℕ A O` (`StepInterface.toInterface`). |
 | `Nat/Representation.lean` | Conversely, every interface over `ℕ` with standard Borel observations comes from a step interface (`Interface.toStepInterface`). The observations of an anticipation-free kernel at times `< n` only depend on the actions at those times (`Kernel.AnticipationFree.map_restrictFin_eq`). |
 | `Nat/InterfaceFuture.lean` | The law of the observations after time `d` given the past (`StepInterface.futureObs`), splitting the observation kernel at `d`. |
-| `Nat/Linear/Interface.lean` | The formal series of an interface over `ℕ` (`Interface.series`); linear transducers implementing an interface (`LinearTransducer.Implements`, [1] Definition 3); the Hankel transducer of its series implements it, and is a minimal such transducer ([1] Lemma 1, `LinearTransducer.Implements.isReduction_hankel`). |
+| `Nat/Linear/Interface.lean` | The formal series of an interface over `ℕ` (`Interface.series`); linear transducers implementing an interface (`LinearTransducer.Implements`, [1] Definition 3); the Hankel transducer of its series implements it, and is a minimal such transducer ([1] Lemma 1, `LinearTransducer.Implements.isReduction_hankel`), and is contractive for the prediction norm (`Interface.hankel_isContractive`). |
 | `Nat/HistoryTransducer.lean` | The history transducer of a step interface (`StepInterface.toTransducer`), with no assumption on the observations; it is deterministic, hence predictive. |
 
 #### The ε-transducer (`Nat/Predictive/`)
@@ -118,6 +119,7 @@ Each file and the library files it imports directly:
 | `EpsHom/Interface` | `EpsHom/Basic`, `Stationary/Predictive` |
 | `Linear/Basic` | — |
 | `Linear/Hankel` | `Linear/Basic` |
+| `Linear/Contractive` | `Linear/Hankel` |
 | `HistoryTransducer` | `Interface` |
 | `Predictive/Basic` | `HistoryTransducer` |
 | `Stationary/Basic` | `Interface` |
@@ -125,7 +127,7 @@ Each file and the library files it imports directly:
 | `Nat/StepInterface` | `Nat/Traj`, `Interface` |
 | `Nat/Representation` | `Nat/StepInterface` |
 | `Nat/InterfaceFuture` | `Nat/StepInterface` |
-| `Nat/Linear/Interface` | `Linear/Hankel`, `Nat/Representation` |
+| `Nat/Linear/Interface` | `Linear/Contractive`, `Nat/Representation` |
 | `Nat/HistoryTransducer` | `Nat/InterfaceFuture`, `Predictive/Basic` |
 | `Nat/Predictive/Sequences` | `Nat/Representation` |
 | `Nat/Predictive/Residual` | `Nat/InterfaceFuture`, `Nat/Predictive/Sequences` |

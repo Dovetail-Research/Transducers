@@ -1,4 +1,4 @@
-import Transducers.Linear.Hankel
+import Transducers.Linear.Contractive
 import Transducers.Nat.Representation
 
 /-!
@@ -12,7 +12,8 @@ definition fills them in with `default`.
 
 A linear transducer *implements* `I` if it generates the formal series of `I` ([1] Definition 3).
 The Hankel transducer of `F_I` implements `I`, and every linear transducer implementing `I` and
-spanned by its reachable vectors reduces to it ([1] Lemma 1).
+spanned by its reachable vectors reduces to it ([1] Lemma 1). The formal series is a
+probability, so the Hankel transducer is contractive for the prediction norm.
 
 ## Main results
 
@@ -20,6 +21,8 @@ spanned by its reachable vectors reduces to it ([1] Lemma 1).
 * `LinearTransducer.Implements`: linear transducers implementing an interface.
 * `LinearTransducer.hankel_implements`: the Hankel transducer of `F_I` implements `I`.
 * `LinearTransducer.Implements.isReduction_hankel`: [1] Lemma 1 for interfaces.
+* `Interface.hankel_isContractive`: the Hankel transducer of `F_I` is contractive for the
+  prediction norm.
 -/
 
 open MeasureTheory ProbabilityTheory
@@ -56,6 +59,23 @@ lemma series_congr [Inhabited A] [MeasurableSingletonClass O] (I : Interface ℕ
 @[simp] lemma series_nil [Inhabited A] (I : Interface ℕ A O) : I.series [] = 1 := by
   rw [series, show restrictFin (List.length ([] : List (A × O))) ⁻¹' {wordObs []} = Set.univ from
     Set.eq_univ_of_forall fun _ ↦ funext fun i ↦ i.elim0, measure_univ, ENNReal.toReal_one]
+
+/-- The formal series of an interface is a probability. -/
+lemma series_nonneg [Inhabited A] (I : Interface ℕ A O) (w : List (A × O)) : 0 ≤ I.series w :=
+  ENNReal.toReal_nonneg
+
+/-- The formal series of an interface is a probability. -/
+lemma series_le_one [Inhabited A] (I : Interface ℕ A O) (w : List (A × O)) : I.series w ≤ 1 :=
+  ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using prob_le_one)
+
+lemma abs_series_le_one [Inhabited A] (I : Interface ℕ A O) (w : List (A × O)) :
+    |I.series w| ≤ 1 :=
+  abs_le.2 ⟨by linarith [I.series_nonneg w], I.series_le_one w⟩
+
+/-- **The Hankel transducer of `F_I` is contractive for the prediction norm.** -/
+theorem hankel_isContractive [Inhabited A] (I : Interface ℕ A O) :
+    (LinearTransducer.hankel I.series).IsContractive (predNorm I.series) :=
+  LinearTransducer.hankel_isContractive I.abs_series_le_one
 
 end Interface
 
